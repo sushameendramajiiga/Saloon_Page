@@ -1,0 +1,81 @@
+REPLACE YOUR EXISTING checkout() FUNCTION WITH THIS:
+
+async function checkout() {
+
+  if(cart.length === 0){
+    alert("Cart is empty");
+    return;
+  }
+
+  const customerPhone =
+    document.getElementById("custPhone").value;
+
+  if(!customerPhone){
+    alert("Enter customer mobile number");
+    return;
+  }
+
+  const total =
+    parseFloat(
+      document
+      .getElementById("totalVal")
+      .innerText
+      .replace("₹","")
+      .replace(",","")
+    );
+
+  try {
+
+    const response = await fetch(
+      "http://localhost:5000/api/invoice/create",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          customerPhone,
+          services: cart,
+          total,
+          paymentMethod: selectedPaymentMethod || "UPI",
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    if(data.success){
+
+      showToast(
+        "WhatsApp invoice sent successfully",
+        "success"
+      );
+
+      alert(
+        `Invoice Generated\n${data.invoiceNumber}`
+      );
+
+    } else {
+      alert("Invoice failed");
+    }
+
+  } catch(error){
+    console.log(error);
+    alert("Server error");
+  }
+}
+
+ADD THIS SOCKET.IO CODE NEAR THE BOTTOM OF YOUR SCRIPT:
+
+const socket = io("http://localhost:5000");
+
+socket.on("newInvoice", (invoice) => {
+
+  showToast(
+    `New invoice ${invoice.invoiceNumber}`,
+    "info"
+  );
+
+  console.log(invoice);
+
+});

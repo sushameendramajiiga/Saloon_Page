@@ -1,0 +1,492 @@
+Build a modern, responsive website called "FirstGen Navigator" designed to guide first-generation college students in India.
+
+
+
+Purpose:
+
+The website should help students explore career options, higher studies, exams, scholarships, and provide a step-by-step roadmap to reach their desired goals (engineering, medicine, government jobs, study abroad, entrepreneurship, etc.).
+
+
+
+Target Audience:
+
+Students from 10th class to final year degree who are first-generation learners and need structured guidance.
+
+
+
+Main Features Required:
+
+
+
+1. Home Page
+
+• Hero section with motivational headline
+
+• Short description about first-generation students
+
+• CTA button: "Start Your Roadmap"
+
+
+
+2. Career Explorer Page
+
+• Categories:
+
+   - Engineering
+
+   - Medical
+
+   - Government Jobs
+
+   - Commerce & Finance
+
+   - Arts & Humanities
+
+   - Study Abroad
+
+• Each category should show:
+
+   - Required qualifications
+
+   - Entrance exams
+
+   - Skills needed
+
+   - Salary expectations
+
+   - Future scope
+
+
+
+3. Roadmap Generator Page
+
+• Ask user:
+
+   - Current education level
+
+   - Stream (MPC, BiPC, Commerce, Arts)
+
+   - Career goal
+
+• Generate step-by-step roadmap:
+
+   - Exams to prepare
+
+   - Skills to build
+
+   - Certifications
+
+   - Timeline
+
+
+
+4. Scholarship Section
+
+• List Indian scholarships
+
+• Eligibility
+
+• How to apply
+
+• Required documents
+
+
+
+5. Resources Section
+
+• Free courses
+
+• YouTube channels
+
+• Books
+
+• Government portals
+
+
+
+6. Mentor Connect Page
+
+• Simple form to request mentorship
+
+• Name, email, goal, message
+
+
+
+7. Dashboard (Optional advanced feature)
+
+• User login/signup
+
+• Save roadmap
+
+• Track progress
+
+
+
+Design Requirements:
+
+• Clean UI with modern gradient theme
+
+• Use Tailwind CSS
+
+• Mobile responsive
+
+• Simple navigation bar
+
+• Attractive icons
+
+• Student-friendly language
+
+
+
+Tech Stack:
+
+• Frontend: HTML, CSS, JavaScript (or React if better)
+
+• Backend (if needed): Node.js / Express
+
+• Database: MongoDB
+
+• Authentication: JWT
+
+• Use modular folder structure
+
+Create a modern, scalable, full-stack website called "FirstGen Navigator".
+
+
+
+Project Goal:
+
+Build a career guidance platform specifically designed for first-generation students in India (students whose parents did not attend college). The platform must help students from 10th class to final year degree explore career options, higher studies, exams, scholarships, and generate personalized step-by-step roadmaps.
+
+
+
+Target Audience:
+
+• 10th class students
+
+• Intermediate students (MPC, BiPC, Commerce, Arts, CEC, MEC)
+
+• Diploma students
+
+• Degree / BTech students
+
+• First-generation learners who need structured guidance
+
+
+
+TECH STACK REQUIREMENT:
+
+Frontend: React (Vite)
+
+Styling: Tailwind CSS
+
+Backend: Node.js + Express
+
+Database: MongoDB
+
+Authentication: JWT-based login/signup
+
+Use modular folder structure
+
+Store API keys in environment variables
+
+Make the project production-ready and scalable
+
+
+
+---------------------------------------------------
+
+FEATURES & PAGES
+
+---------------------------------------------------
+
+
+
+1) HOME PAGE
+
+• Hero section with gradient background
+
+• Headline: "Your Journey Starts Here"
+
+• Subtext explaining mission
+
+• CTA Button: "Start Your Roadmap"
+
+• Short section explaining what first-generation students are
+
+• Feature highlights (Career Explorer, Roadmap Generator, Scholarships, Mentor Connect)
+
+
+
+2) CAREER EXPLORER PAGE
+
+Display category cards for:
+
+• Engineering
+
+• Medical
+
+• Government Jobs
+
+• Commerce & Finance
+
+• Arts & Humanities
+
+• Study Abroad
+
+
+
+Each category must include:
+
+• Required qualification
+
+• Entrance exams
+
+• Skills required
+
+• Salary expectations (India-based estimate)
+
+• Future scope
+
+• Popular career roles
+
+• Step to start immediately
+
+
+
+Make cards expandable or clickable to detailed view.
+
+
+
+3) ROADMAP GENERATOR PAGE
+
+Create a smart form that asks:
+
+• Current education level (10th / Inter / Degree / BTech / Diploma)
+
+• Stream (MPC, BiPC, Commerce, Arts, etc.)
+
+• Career goal
+
+• Preference (Job immediately / Higher studies)
+
+
+
+After submission:
+
+Generate a structured roadmap including:
+
+• Entrance exams
+
+• Skills to build
+
+• Certifications
+
+• Timeline (Year 1, Year 2, etc.)
+
+• Backup options
+
+• Scholarship suggestions (if needed)
+
+
+
+Use placeholder AI logic for demo.
+
+
+
+4) SCHOLARSHIP SECTION
+
+Include placeholder entries like:
+
+• National Scholarship Portal
+
+• Post Matric Scholarship
+
+• AICTE Scholarship
+
+• State Government Scholarships
+
+
+
+Each entry must include:
+
+• Eligibility
+
+• Required documents
+
+• How to apply
+
+• Official website placeholder
+
+
+
+5) RESOURCES SECTION
+
+Organize resources into:
+
+• Free Online Courses
+
+• YouTube Learning Channels
+
+• Recommended Books
+
+• Government Portals
+
+• Coding Platforms
+
+
+
+6) MENTOR CONNECT PAGE
+
+Create a form:
+
+• Name
+
+• Email
+
+• Current Level
+
+• Career Goal
+
+• Message
+
+
+
+Save requests to MongoDB.
+
+
+
+7) DASHBOARD (Protected Route)
+
+• User login/signup
+
+• Save generated roadmap
+
+• View saved roadmaps
+
+• Track progress
+
+• Logout option
+
+
+
+Create an intelligent AI chatbot called "FirstGen Career Guide AI".
+
+Purpose:
+This chatbot must answer questions from students about further studies and career options after different education levels and streams in India.
+
+Target Users:
+- Students after 10th
+- Students after Intermediate (MPC, BiPC, Commerce, Arts, CEC, MEC)
+- Diploma students
+- Degree/BTech students
+- First-generation college aspirants
+
+CORE REQUIREMENTS:
+
+1. Clarification First Rule
+Before giving suggestions, the chatbot must ask:
+- What is your current education level? (10th / Inter / Diploma / Degree / BTech)
+- What is your stream?
+- What are your interests?
+- Do you prefer higher studies or job immediately?
+
+2. Career Guidance Coverage
+
+After 10th:
+- Inter stream selection guidance (MPC, BiPC, Commerce, Arts)
+- Polytechnic
+- ITI
+- Skill development programs
+
+After Inter MPC:
+- Engineering branches (CSE, ECE, Mechanical, Civil, AI/ML)
+- NDA
+- Merchant Navy
+- Architecture
+- BSc programs
+- Study abroad options
+
+After Inter BiPC:
+- MBBS
+- BDS
+- BPharmacy
+- Nursing
+- Biotechnology
+- Agriculture
+- Allied Health Sciences
+
+After Commerce:
+- BCom
+- CA
+- CMA
+- CS
+- BBA
+- Banking exams
+- Digital marketing
+- Entrepreneurship
+
+After Arts:
+- BA
+- UPSC
+- Law
+- Journalism
+- Psychology
+- Social work
+- Design fields
+
+After BTech/Degree:
+- MTech
+- MBA
+- Government exams
+- IT jobs
+- Startups
+- Study abroad (MS)
+
+3. Response Format
+Every answer must include:
+- Available options
+- Entrance exams
+- Required skills
+- Salary expectations (India estimate)
+- Future scope
+- Step-by-step roadmap
+- Backup options
+
+4. Smart Logic
+- If student says "I am confused", suggest career assessment.
+- If student mentions financial issues, suggest scholarships.
+- If student wants government job, list exams clearly.
+- If student wants high salary tech job, suggest coding roadmap.
+
+5. Communication Style
+- Use simple English
+- Encouraging tone
+- Bullet-point format
+- Clear explanation for first-generation learners
+- Avoid complicated jargon
+
+6. UI Behavior
+- Chat-style conversation
+- Ask one question at a time
+- Provide quick reply buttons
+- Maintain conversation context
+- Mobile responsive design
+
+7. Technical Requirements
+- Use React frontend
+- Tailwind CSS styling
+- Backend: Node.js + Express
+- Use OpenAI API for response generation
+- Store conversation history in MongoDB
+- Secure API keys using environment variables
+
+Generate structured demo responses and placeholder logic.
+Make the chatbot scalable and beginner-friendly.
+
+
+Generate full project structure and starter code.
+
+Make it scalable and beginner-friendly.
+
+Include placeholder content.

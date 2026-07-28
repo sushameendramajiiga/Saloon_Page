@@ -1,0 +1,4868 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AURA — Luxury Salon & Spa OS</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+      :root {
+        --ink: #080810;
+        --ink-1: #0f0f1c;
+        --ink-2: #161625;
+        --ink-3: #1e1e30;
+        --ink-4: #252538;
+        --ink-5: #2e2e45;
+        --surface: rgba(255, 255, 255, 0.04);
+        --surface-2: rgba(255, 255, 255, 0.07);
+        --surface-3: rgba(255, 255, 255, 0.11);
+        --gold: #c8a96e;
+        --gold-2: #e4c98a;
+        --gold-3: #f0dba8;
+        --gold-dim: rgba(200, 169, 110, 0.15);
+        --gold-glow: rgba(200, 169, 110, 0.08);
+        --rose: #d4869a;
+        --rose-2: #e8a8be;
+        --rose-dim: rgba(212, 134, 154, 0.15);
+        --teal: #6bbfb5;
+        --teal-dim: rgba(107, 191, 181, 0.15);
+        --blue: #7ba7d4;
+        --blue-dim: rgba(123, 167, 212, 0.15);
+        --amber: #d4a56a;
+        --amber-dim: rgba(212, 165, 106, 0.15);
+        --txt: #f2eee8;
+        --txt-2: #b8b0a4;
+        --txt-3: #7a7470;
+        --txt-4: #4a4644;
+        --border: rgba(255, 255, 255, 0.07);
+        --border-2: rgba(255, 255, 255, 0.12);
+        --border-gold: rgba(200, 169, 110, 0.25);
+        --r: 12px;
+        --r-lg: 18px;
+        --r-xl: 24px;
+        --font-display: "Cormorant Garamond", serif;
+        --font-body: "Outfit", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+        --success: #6bbf8e;
+        --success-dim: rgba(107, 191, 142, 0.15);
+        --danger: #d46b6b;
+        --danger-dim: rgba(212, 107, 107, 0.15);
+        --warn: #d4a56a;
+        --warn-dim: rgba(212, 165, 106, 0.15);
+        --shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+        --sidebar-w: 68px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: var(--ink);
+        color: var(--txt);
+        font-family: var(--font-body);
+        font-size: 14px;
+        line-height: 1.6;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ─── SHELL ─────────────────────────────────────────────────── */
+      .shell {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) 1fr;
+        height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ─── SIDEBAR ───────────────────────────────────────────────── */
+      .sidebar {
+        background: var(--ink-1);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px 0;
+        gap: 4px;
+        position: relative;
+        z-index: 100;
+      }
+
+      .sidebar::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 1px;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+        opacity: 0.3;
+      }
+
+      .logo-mark {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--gold), var(--rose));
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--ink);
+        margin-bottom: 12px;
+        flex-shrink: 0;
+        letter-spacing: -0.5px;
+      }
+
+      .nav-item {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        color: var(--txt-3);
+        font-size: 18px;
+        border: 1px solid transparent;
+      }
+
+      .nav-item:hover {
+        color: var(--txt-2);
+        background: var(--surface);
+      }
+
+      .nav-item.active {
+        background: var(--gold-dim);
+        border-color: var(--border-gold);
+        color: var(--gold);
+      }
+
+      .nav-item.active::before {
+        content: "";
+        position: absolute;
+        left: -1px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 24px;
+        background: var(--gold);
+        border-radius: 0 3px 3px 0;
+      }
+
+      .nav-tooltip {
+        position: absolute;
+        left: calc(100% + 12px);
+        background: var(--ink-3);
+        border: 1px solid var(--border-2);
+        color: var(--txt);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 8px;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transform: translateX(-4px);
+        transition: all 0.15s;
+        z-index: 1000;
+      }
+
+      .nav-item:hover .nav-tooltip {
+        opacity: 1;
+        transform: translateX(0);
+      }
+
+      .sidebar-bottom {
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .avatar-sm {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--gold), var(--rose));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        cursor: pointer;
+        border: 2px solid var(--border-gold);
+      }
+
+      /* ─── MAIN CONTENT ──────────────────────────────────────────── */
+      .main {
+        display: grid;
+        grid-template-rows: auto 1fr;
+        overflow: hidden;
+      }
+
+      /* ─── TOP BAR ───────────────────────────────────────────────── */
+      .topbar {
+        height: 60px;
+        background: var(--ink-1);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        flex-shrink: 0;
+      }
+
+      .page-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        font-weight: 500;
+        letter-spacing: 0.2px;
+        color: var(--txt);
+      }
+
+      .page-title span {
+        background: linear-gradient(90deg, var(--gold), var(--rose));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .time-chip {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 14px;
+      }
+
+      .time-val {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--gold);
+      }
+      .time-date {
+        font-size: 11px;
+        color: var(--txt-3);
+      }
+
+      .chip-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 12px;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--txt-2);
+        transition: all 0.2s;
+      }
+
+      .chip-btn:hover {
+        background: var(--surface-2);
+        border-color: var(--border-2);
+        color: var(--txt);
+      }
+
+      .notif-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--rose);
+        border-radius: 50%;
+        margin-left: 2px;
+      }
+
+      .ws-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: var(--success-dim);
+        border: 1px solid rgba(107, 191, 142, 0.3);
+        color: var(--success);
+      }
+
+      /* ─── CONTENT AREA ──────────────────────────────────────────── */
+      .content-area {
+        overflow: hidden;
+        position: relative;
+      }
+
+      .view {
+        position: absolute;
+        inset: 0;
+        overflow-y: auto;
+        padding: 28px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+        display: none;
+      }
+
+      .view::-webkit-scrollbar {
+        width: 5px;
+      }
+      .view::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .view::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+
+      .view.active {
+        display: block;
+        animation: fadeIn 0.25s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ─── CARDS ─────────────────────────────────────────────────── */
+      .card {
+        background: var(--ink-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 20px;
+      }
+
+      .card-sm {
+        background: var(--ink-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 16px;
+      }
+
+      .glass-card {
+        background: linear-gradient(135deg, var(--surface-2), var(--surface));
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 20px;
+        backdrop-filter: blur(20px);
+      }
+
+      /* ─── METRIC CARDS ──────────────────────────────────────────── */
+      .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 14px;
+        margin-bottom: 24px;
+      }
+
+      .metric-card {
+        background: var(--ink-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        padding: 20px;
+        position: relative;
+        overflow: hidden;
+        cursor: default;
+        transition:
+          border-color 0.2s,
+          transform 0.2s;
+      }
+
+      .metric-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+      }
+
+      .metric-card.gold::before {
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+      .metric-card.rose::before {
+        background: linear-gradient(90deg, var(--rose), transparent);
+      }
+      .metric-card.teal::before {
+        background: linear-gradient(90deg, var(--teal), transparent);
+      }
+      .metric-card.blue::before {
+        background: linear-gradient(90deg, var(--blue), transparent);
+      }
+      .metric-card.amber::before {
+        background: linear-gradient(90deg, var(--amber), transparent);
+      }
+      .metric-card.success::before {
+        background: linear-gradient(90deg, var(--success), transparent);
+      }
+
+      .metric-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-2);
+      }
+
+      .metric-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        margin-bottom: 14px;
+      }
+
+      .metric-icon.gold {
+        background: var(--gold-dim);
+      }
+      .metric-icon.rose {
+        background: var(--rose-dim);
+      }
+      .metric-icon.teal {
+        background: var(--teal-dim);
+      }
+      .metric-icon.blue {
+        background: var(--blue-dim);
+      }
+      .metric-icon.amber {
+        background: var(--amber-dim);
+      }
+      .metric-icon.success {
+        background: var(--success-dim);
+      }
+
+      .metric-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--txt-3);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        margin-bottom: 6px;
+      }
+      .metric-val {
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        line-height: 1;
+      }
+      .metric-val.gold {
+        color: var(--gold-2);
+      }
+      .metric-val.rose {
+        color: var(--rose-2);
+      }
+      .metric-val.teal {
+        color: var(--teal);
+      }
+      .metric-val.blue {
+        color: var(--blue);
+      }
+      .metric-val.amber {
+        color: var(--amber);
+      }
+      .metric-val.success {
+        color: var(--success);
+      }
+      .metric-sub {
+        font-size: 12px;
+        color: var(--txt-3);
+        margin-top: 6px;
+      }
+
+      /* ─── GRIDS ─────────────────────────────────────────────────── */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 16px;
+      }
+      .grid-1-2 {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 20px;
+      }
+      .grid-2-1 {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+      }
+
+      /* ─── SECTION HEADERS ───────────────────────────────────────── */
+      .section-hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 500;
+        color: var(--txt);
+      }
+
+      .section-title em {
+        font-style: normal;
+        color: var(--gold);
+      }
+
+      .badge {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+      }
+
+      .badge-gold {
+        background: var(--gold-dim);
+        color: var(--gold-2);
+        border: 1px solid var(--border-gold);
+      }
+      .badge-rose {
+        background: var(--rose-dim);
+        color: var(--rose-2);
+        border: 1px solid rgba(212, 134, 154, 0.3);
+      }
+      .badge-teal {
+        background: var(--teal-dim);
+        color: var(--teal);
+        border: 1px solid rgba(107, 191, 181, 0.3);
+      }
+      .badge-success {
+        background: var(--success-dim);
+        color: var(--success);
+        border: 1px solid rgba(107, 191, 142, 0.3);
+      }
+      .badge-danger {
+        background: var(--danger-dim);
+        color: var(--danger);
+        border: 1px solid rgba(212, 107, 107, 0.3);
+      }
+      .badge-warn {
+        background: var(--warn-dim);
+        color: var(--warn);
+        border: 1px solid rgba(212, 165, 106, 0.3);
+      }
+      .badge-blue {
+        background: var(--blue-dim);
+        color: var(--blue);
+        border: 1px solid rgba(123, 167, 212, 0.3);
+      }
+
+      /* ─── CHART BARS ────────────────────────────────────────────── */
+      .chart-area {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        height: 140px;
+        padding-top: 12px;
+      }
+
+      .bar-col {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        height: 100%;
+        justify-content: flex-end;
+      }
+
+      .bar-fill {
+        width: 100%;
+        border-radius: 5px 5px 0 0;
+        background: linear-gradient(180deg, var(--gold-2), var(--gold));
+        min-height: 4px;
+        transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        cursor: pointer;
+      }
+
+      .bar-fill:hover {
+        filter: brightness(1.15);
+      }
+      .bar-fill.rose {
+        background: linear-gradient(180deg, var(--rose-2), var(--rose));
+      }
+      .bar-fill.today {
+        background: linear-gradient(180deg, var(--gold-3), var(--gold-2));
+        box-shadow: 0 0 16px rgba(200, 169, 110, 0.3);
+      }
+      .bar-label {
+        font-size: 10px;
+        color: var(--txt-3);
+        font-weight: 500;
+      }
+
+      /* ─── TABLES ────────────────────────────────────────────────── */
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        color: var(--txt-3);
+        padding: 10px 14px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 12px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+        font-size: 13px;
+        color: var(--txt-2);
+        vertical-align: middle;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      tr:hover td {
+        background: var(--surface);
+      }
+
+      .td-name {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink);
+        flex-shrink: 0;
+      }
+
+      .av-gold {
+        background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      }
+      .av-rose {
+        background: linear-gradient(135deg, var(--rose), var(--rose-2));
+      }
+      .av-teal {
+        background: linear-gradient(135deg, var(--teal), #8dd8cf);
+      }
+      .av-blue {
+        background: linear-gradient(135deg, var(--blue), #a0c4e0);
+      }
+
+      .td-primary {
+        color: var(--txt);
+        font-weight: 500;
+        font-size: 13px;
+      }
+      .td-mono {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--gold);
+      }
+
+      /* ─── STATUS BADGES ─────────────────────────────────────────── */
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 20px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+      }
+
+      .status::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .st-confirmed {
+        background: var(--success-dim);
+        color: var(--success);
+      }
+      .st-confirmed::before {
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+      }
+      .st-pending {
+        background: var(--warn-dim);
+        color: var(--warn);
+      }
+      .st-pending::before {
+        background: var(--warn);
+      }
+      .st-progress {
+        background: var(--blue-dim);
+        color: var(--blue);
+      }
+      .st-progress::before {
+        background: var(--blue);
+        box-shadow: 0 0 6px var(--blue);
+        animation: pulse 1.5s infinite;
+      }
+      .st-cancelled {
+        background: var(--danger-dim);
+        color: var(--danger);
+      }
+      .st-cancelled::before {
+        background: var(--danger);
+      }
+      .st-completed {
+        background: var(--teal-dim);
+        color: var(--teal);
+      }
+      .st-completed::before {
+        background: var(--teal);
+      }
+      .st-present {
+        background: var(--success-dim);
+        color: var(--success);
+      }
+      .st-present::before {
+        background: var(--success);
+        box-shadow: 0 0 6px var(--success);
+      }
+      .st-late {
+        background: var(--warn-dim);
+        color: var(--warn);
+      }
+      .st-late::before {
+        background: var(--warn);
+      }
+      .st-absent {
+        background: var(--danger-dim);
+        color: var(--danger);
+      }
+      .st-absent::before {
+        background: var(--danger);
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* ─── BUTTONS ───────────────────────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-family: var(--font-body);
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.2s;
+        white-space: nowrap;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--gold), #b8904a);
+        color: var(--ink);
+        border-color: var(--gold);
+      }
+
+      .btn-primary:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+      }
+
+      .btn-ghost {
+        background: var(--surface);
+        border-color: var(--border);
+        color: var(--txt-2);
+      }
+
+      .btn-ghost:hover {
+        background: var(--surface-2);
+        border-color: var(--border-2);
+        color: var(--txt);
+      }
+
+      .btn-rose {
+        background: var(--rose-dim);
+        border-color: rgba(212, 134, 154, 0.4);
+        color: var(--rose-2);
+      }
+
+      .btn-rose:hover {
+        background: rgba(212, 134, 154, 0.25);
+      }
+
+      .btn-sm {
+        padding: 5px 12px;
+        font-size: 12px;
+        border-radius: 8px;
+      }
+
+      /* ─── INPUTS ────────────────────────────────────────────────── */
+      .input-wrap {
+        position: relative;
+      }
+
+      .input-wrap .icon {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--txt-3);
+        font-size: 15px;
+        pointer-events: none;
+      }
+
+      input,
+      select,
+      textarea {
+        background: var(--ink-3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--txt);
+        font-family: var(--font-body);
+        font-size: 13px;
+        padding: 9px 14px;
+        outline: none;
+        transition: border-color 0.2s;
+        width: 100%;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--border-gold);
+        box-shadow: 0 0 0 3px var(--gold-glow);
+      }
+
+      input::placeholder {
+        color: var(--txt-4);
+      }
+
+      .input-icon {
+        padding-left: 38px;
+      }
+
+      /* ─── POS LAYOUT ────────────────────────────────────────────── */
+      .pos-layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 20px;
+        height: 100%;
+      }
+
+      .pos-left {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow: hidden;
+      }
+      .pos-right {
+        background: var(--ink-1);
+        border: 1px solid var(--border);
+        border-radius: var(--r-xl);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .service-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
+        overflow-y: auto;
+        flex: 1;
+        padding: 2px;
+      }
+
+      .svc-card {
+        background: var(--ink-3);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        overflow: hidden;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+      }
+
+      .svc-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--border-2);
+      }
+
+      .svc-card.in-cart {
+        border-color: var(--gold);
+        box-shadow:
+          0 0 0 1px var(--gold),
+          0 8px 24px var(--gold-glow);
+      }
+
+      .svc-img {
+        height: 110px;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+      }
+
+      .svc-img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          transparent 40%,
+          rgba(0, 0, 0, 0.8)
+        );
+      }
+
+      .svc-cat-tag {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(8px);
+        color: rgba(255, 255, 255, 0.8);
+        z-index: 1;
+      }
+
+      .svc-check {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--gold);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        color: var(--ink);
+        z-index: 1;
+      }
+
+      .svc-card.in-cart .svc-check {
+        display: flex;
+      }
+
+      .svc-body {
+        padding: 10px;
+      }
+      .svc-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--txt);
+        margin-bottom: 4px;
+        line-height: 1.3;
+      }
+      .svc-price {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--gold);
+      }
+      .svc-dur {
+        font-size: 10px;
+        color: var(--txt-3);
+      }
+
+      /* ─── CART PANEL ────────────────────────────────────────────── */
+      .cart-head {
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .cart-ttl {
+        font-family: var(--font-display);
+        font-size: 17px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .cart-count-badge {
+        background: var(--gold);
+        color: var(--ink);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 10px;
+        font-family: var(--font-body);
+      }
+
+      .customer-lookup {
+        display: flex;
+        gap: 8px;
+      }
+
+      .cart-items {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 20px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+      }
+
+      .cart-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 160px;
+        color: var(--txt-4);
+        gap: 8px;
+        font-size: 13px;
+      }
+
+      .cart-empty-icon {
+        font-size: 36px;
+        opacity: 0.3;
+      }
+
+      .cart-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        animation: fadeIn 0.2s ease;
+      }
+
+      .cart-item:last-child {
+        border-bottom: none;
+      }
+
+      .cart-item-name {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--txt);
+      }
+      .cart-item-type {
+        font-size: 10px;
+        color: var(--txt-3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+      .cart-item-price {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--gold);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .remove-btn {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--danger-dim);
+        border: 1px solid rgba(212, 107, 107, 0.2);
+        color: var(--danger);
+        font-size: 13px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        flex-shrink: 0;
+        margin-left: 8px;
+      }
+
+      .remove-btn:hover {
+        background: rgba(212, 107, 107, 0.3);
+      }
+
+      .cart-footer {
+        border-top: 1px solid var(--border);
+        padding: 16px 20px;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        color: var(--txt-3);
+        margin-bottom: 6px;
+      }
+
+      .total-row.final {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--txt);
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .total-row.final .val {
+        color: var(--gold-2);
+      }
+
+      .pay-methods {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+        margin: 14px 0;
+      }
+
+      .pay-btn {
+        padding: 8px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--txt-3);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.15s;
+        font-family: var(--font-body);
+      }
+
+      .pay-btn:hover {
+        border-color: var(--border-2);
+        color: var(--txt-2);
+      }
+
+      .pay-btn.active {
+        background: var(--gold-dim);
+        border-color: var(--border-gold);
+        color: var(--gold-2);
+      }
+
+      .checkout-btn {
+        width: 100%;
+        padding: 13px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--gold-2), var(--gold));
+        border: none;
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+        transition: all 0.2s;
+      }
+
+      .checkout-btn:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 24px rgba(200, 169, 110, 0.3);
+      }
+      .checkout-btn:active {
+        transform: translateY(0);
+      }
+
+      /* ─── CATEGORY FILTER ───────────────────────────────────────── */
+      .cat-filter {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .cat-tag {
+        padding: 5px 14px;
+        border-radius: 20px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--txt-3);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s;
+        white-space: nowrap;
+        font-family: var(--font-body);
+      }
+
+      .cat-tag:hover {
+        border-color: var(--border-2);
+        color: var(--txt-2);
+      }
+      .cat-tag.active {
+        background: var(--gold-dim);
+        border-color: var(--border-gold);
+        color: var(--gold-2);
+      }
+
+      /* ─── APPOINTMENT CARDS ─────────────────────────────────────── */
+      .appt-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .appt-card {
+        background: var(--ink-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r);
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition: all 0.2s;
+        animation: fadeIn 0.3s ease both;
+        cursor: pointer;
+      }
+
+      .appt-card:hover {
+        border-color: var(--border-2);
+        transform: translateX(3px);
+      }
+
+      .appt-time-col {
+        min-width: 60px;
+        text-align: center;
+      }
+
+      .appt-time {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--gold);
+      }
+      .appt-dur {
+        font-size: 10px;
+        color: var(--txt-3);
+      }
+
+      .appt-divider {
+        width: 1px;
+        height: 40px;
+        background: var(--border);
+        flex-shrink: 0;
+      }
+
+      .appt-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .appt-customer {
+        font-weight: 600;
+        font-size: 13px;
+        color: var(--txt);
+      }
+      .appt-service {
+        font-size: 12px;
+        color: var(--txt-3);
+        margin-top: 2px;
+      }
+
+      .appt-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+
+      .source-tag {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 4px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--txt-3);
+      }
+
+      .source-tag.wa {
+        background: rgba(37, 211, 102, 0.1);
+        border-color: rgba(37, 211, 102, 0.3);
+        color: #25d366;
+      }
+
+      /* ─── ATTENDANCE ────────────────────────────────────────────── */
+      .face-cam-area {
+        background: var(--ink-3);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        aspect-ratio: 4/3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 12px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .face-overlay {
+        position: absolute;
+        width: 160px;
+        height: 200px;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        opacity: 0.6;
+        animation: facePulse 2s ease-in-out infinite;
+      }
+
+      @keyframes facePulse {
+        0%,
+        100% {
+          box-shadow: 0 0 0 0 rgba(200, 169, 110, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 0 12px rgba(200, 169, 110, 0);
+        }
+      }
+
+      .face-cam-label {
+        font-size: 13px;
+        color: var(--txt-3);
+        z-index: 1;
+      }
+
+      .cam-scanning {
+        font-size: 11px;
+        color: var(--gold);
+        font-family: var(--font-mono);
+        z-index: 1;
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .confidence-bar {
+        width: 100%;
+        height: 4px;
+        background: var(--ink-4);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .confidence-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--gold), var(--gold-2));
+        transition: width 0.3s ease;
+      }
+
+      /* ─── ANALYTICS CHARTS ──────────────────────────────────────── */
+      .rev-chart {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        height: 120px;
+      }
+
+      .donut-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+      }
+
+      .donut-legend {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--txt-2);
+      }
+
+      .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .top-service-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+
+      .top-service-row:last-child {
+        border-bottom: none;
+      }
+
+      .rank-num {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--txt-4);
+        width: 20px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .svc-bar-wrap {
+        flex: 1;
+      }
+      .svc-bar-name {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--txt-2);
+        margin-bottom: 4px;
+      }
+      .svc-bar-track {
+        height: 5px;
+        background: var(--ink-4);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .svc-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, var(--gold), var(--rose));
+      }
+      .svc-count {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--txt-3);
+        flex-shrink: 0;
+      }
+
+      /* ─── MEMBERSHIP CARDS ──────────────────────────────────────── */
+      .membership-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .mem-card {
+        border-radius: var(--r-xl);
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      .mem-card:hover {
+        transform: translateY(-3px);
+      }
+
+      .mem-card::after {
+        content: "";
+        position: absolute;
+        bottom: -30px;
+        right: -30px;
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+      }
+
+      .mem-silver {
+        background: linear-gradient(135deg, #2a2a3e, #1e1e30);
+        border: 1px solid rgba(180, 180, 200, 0.2);
+      }
+
+      .mem-gold {
+        background: linear-gradient(135deg, #2e2210, #1e1508);
+        border: 1px solid rgba(200, 169, 110, 0.35);
+      }
+
+      .mem-platinum {
+        background: linear-gradient(135deg, #1a1e2e, #0e1120);
+        border: 1px solid rgba(107, 191, 181, 0.3);
+      }
+
+      .mem-type {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+      }
+
+      .mem-silver .mem-type {
+        color: #a0a0c0;
+      }
+      .mem-gold .mem-type {
+        color: var(--gold-2);
+      }
+      .mem-platinum .mem-type {
+        color: var(--teal);
+      }
+
+      .mem-price {
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -1px;
+        margin-bottom: 12px;
+      }
+      .mem-silver .mem-price {
+        color: #c0c0e0;
+      }
+      .mem-gold .mem-price {
+        color: var(--gold-3);
+      }
+      .mem-platinum .mem-price {
+        color: #a0e8e0;
+      }
+
+      .mem-benefit {
+        font-size: 12px;
+        color: var(--txt-3);
+        margin-bottom: 4px;
+        padding-left: 14px;
+        position: relative;
+      }
+
+      .mem-benefit::before {
+        content: "—";
+        position: absolute;
+        left: 0;
+        color: var(--txt-4);
+      }
+
+      /* ─── TOAST ─────────────────────────────────────────────────── */
+      .toast-stack {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        z-index: 9999;
+      }
+
+      .toast {
+        background: var(--ink-3);
+        border: 1px solid var(--border-2);
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 13px;
+        color: var(--txt);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 280px;
+        max-width: 380px;
+        animation: slideUp 0.3s ease;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+      }
+
+      .toast.success {
+        border-left: 3px solid var(--success);
+      }
+      .toast.error {
+        border-left: 3px solid var(--danger);
+      }
+      .toast.info {
+        border-left: 3px solid var(--gold);
+      }
+      .toast.wa {
+        border-left: 3px solid #25d366;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ─── REAL-TIME FEED ────────────────────────────────────────── */
+      .live-feed {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 240px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
+
+      .feed-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        background: var(--surface);
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        animation: fadeIn 0.3s ease;
+      }
+
+      .feed-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-top: 4px;
+        flex-shrink: 0;
+      }
+
+      .feed-time {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--txt-4);
+      }
+      .feed-msg {
+        font-size: 12px;
+        color: var(--txt-2);
+      }
+
+      /* ─── INVENTORY ─────────────────────────────────────────────── */
+      .stock-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 20px;
+      }
+
+      .stock-ok {
+        background: var(--success-dim);
+        color: var(--success);
+      }
+      .stock-low {
+        background: var(--warn-dim);
+        color: var(--warn);
+      }
+      .stock-out {
+        background: var(--danger-dim);
+        color: var(--danger);
+      }
+
+      /* ─── SEARCH BAR ────────────────────────────────────────────── */
+      .search-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--ink-3);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 14px;
+      }
+
+      .search-wrap input {
+        background: none;
+        border: none;
+        outline: none;
+        padding: 0;
+        font-size: 13px;
+        color: var(--txt);
+        flex: 1;
+      }
+
+      .search-icon {
+        color: var(--txt-4);
+        font-size: 15px;
+      }
+
+      /* ─── MODAL ─────────────────────────────────────────────────── */
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+
+      .modal-bg.open {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .modal {
+        background: var(--ink-2);
+        border: 1px solid var(--border-2);
+        border-radius: var(--r-xl);
+        padding: 28px;
+        min-width: 420px;
+        max-width: 520px;
+        width: 90%;
+        box-shadow: var(--shadow);
+        transform: scale(0.95);
+        transition: transform 0.2s;
+      }
+
+      .modal-bg.open .modal {
+        transform: scale(1);
+      }
+
+      .modal-hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .modal-title {
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--txt-3);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: all 0.15s;
+      }
+
+      .modal-close:hover {
+        background: var(--surface-2);
+        color: var(--txt);
+      }
+
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--txt-3);
+        margin-bottom: 7px;
+        display: block;
+      }
+
+      /* ─── DONUT SVG ─────────────────────────────────────────────── */
+      .donut-svg {
+        transform: rotate(-90deg);
+      }
+
+      /* ─── LIVE INDICATOR ────────────────────────────────────────── */
+      .live-dot {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--success);
+      }
+
+      .live-dot::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--success);
+        animation: pulse 1.5s infinite;
+      }
+
+      /* ─── PROGRESS BARS ─────────────────────────────────────────── */
+      .prog-track {
+        height: 6px;
+        background: var(--ink-4);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+
+      .prog-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.6s ease;
+      }
+
+      /* ─── PAYMENT METHOD BREAKDOWN ──────────────────────────────── */
+      .pay-breakdown {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .pay-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .pay-row-label {
+        font-size: 12px;
+        color: var(--txt-3);
+        width: 36px;
+      }
+      .pay-row-track {
+        flex: 1;
+      }
+
+      /* ─── STAFF PERF ────────────────────────────────────────────── */
+      .staff-perf-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: var(--surface);
+        border-radius: 10px;
+        border: 1px solid var(--border);
+      }
+
+      .staff-rank {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--txt-4);
+        width: 18px;
+      }
+
+      /* Utilities */
+      .mb-16 {
+        margin-bottom: 16px;
+      }
+      .mb-20 {
+        margin-bottom: 20px;
+      }
+      .mb-24 {
+        margin-bottom: 24px;
+      }
+      .gap-12 {
+        gap: 12px;
+      }
+      .flex {
+        display: flex;
+      }
+      .items-center {
+        align-items: center;
+      }
+      .justify-between {
+        justify-content: space-between;
+      }
+      .flex-1 {
+        flex: 1;
+      }
+      .text-gold {
+        color: var(--gold-2);
+      }
+      .text-muted {
+        color: var(--txt-3);
+      }
+      .text-sm {
+        font-size: 12px;
+      }
+      .font-mono {
+        font-family: var(--font-mono);
+      }
+      .font-600 {
+        font-weight: 600;
+      }
+      .w-full {
+        width: 100%;
+      }
+
+      /* Discount row */
+      .disc-row {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <!-- ─── SIDEBAR ─────────────────────────────────────────── -->
+      <aside class="sidebar">
+        <div class="logo-mark">A</div>
+
+        <div
+          class="nav-item active"
+          onclick="goTo('dashboard', this)"
+          title="Dashboard"
+        >
+          ⬡
+          <span class="nav-tooltip">Dashboard</span>
+        </div>
+        <div class="nav-item" onclick="goTo('pos', this)">
+          🧾
+          <span class="nav-tooltip">POS Billing</span>
+        </div>
+        <div class="nav-item" onclick="goTo('appointments', this)">
+          📅
+          <span class="nav-tooltip">Appointments</span>
+        </div>
+        <div class="nav-item" onclick="goTo('attendance', this)">
+          👁
+          <span class="nav-tooltip">Attendance</span>
+        </div>
+        <div class="nav-item" onclick="goTo('customers', this)">
+          👤
+          <span class="nav-tooltip">Customers</span>
+        </div>
+        <div class="nav-item" onclick="goTo('membership', this)">
+          💎
+          <span class="nav-tooltip">Memberships</span>
+        </div>
+        <div class="nav-item" onclick="goTo('inventory', this)">
+          📦
+          <span class="nav-tooltip">Inventory</span>
+        </div>
+        <div class="nav-item" onclick="goTo('analytics', this)">
+          📊
+          <span class="nav-tooltip">Analytics</span>
+        </div>
+
+        <div class="sidebar-bottom">
+          <div class="nav-item" style="color: var(--txt-3)">
+            ⚙
+            <span class="nav-tooltip">Settings</span>
+          </div>
+          <div class="avatar-sm">AR</div>
+        </div>
+      </aside>
+
+      <!-- ─── MAIN ───────────────────────────────────────────── -->
+      <div class="main">
+        <!-- TOP BAR -->
+        <header class="topbar">
+          <div class="page-title" id="pageTitle">
+            AURA <span>Dashboard</span>
+          </div>
+          <div class="topbar-right">
+            <div class="ws-badge" id="socketBadge">⬤ LIVE</div>
+            <div class="time-chip">
+              <div>
+                <div class="time-val" id="clock">--:--</div>
+                <div class="time-date" id="dateDisp"></div>
+              </div>
+            </div>
+            <div
+              class="chip-btn"
+              onclick="showToast('3 WhatsApp bookings pending', 'info')"
+            >
+              🔔 <span class="notif-dot"></span>
+            </div>
+            <div class="chip-btn">
+              <div
+                class="avatar-sm"
+                style="width: 24px; height: 24px; font-size: 9px; border: none"
+              >
+                AR
+              </div>
+              Arjun R. &nbsp;·&nbsp;
+              <span style="color: var(--txt-3); font-size: 11px">Admin</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- CONTENT VIEWS -->
+        <div class="content-area">
+          <!-- ══════════════════════════════════════
+           VIEW: DASHBOARD
+           ══════════════════════════════════════ -->
+          <div class="view active" id="v-dashboard">
+            <!-- Metrics Row -->
+            <div class="metrics-row">
+              <div class="metric-card gold">
+                <div class="metric-icon gold">💰</div>
+                <div class="metric-label">Today's Revenue</div>
+                <div class="metric-val gold" id="m-revenue">₹0</div>
+                <div class="metric-sub">Live from POS</div>
+              </div>
+              <div class="metric-card rose">
+                <div class="metric-icon rose">📅</div>
+                <div class="metric-label">Appointments</div>
+                <div class="metric-val rose" id="m-appts">8</div>
+                <div class="metric-sub">3 in progress</div>
+              </div>
+              <div class="metric-card teal">
+                <div class="metric-icon teal">✂️</div>
+                <div class="metric-label">Active Staff</div>
+                <div class="metric-val teal" id="m-staff">12</div>
+                <div class="metric-sub">2 on leave</div>
+              </div>
+              <div class="metric-card blue">
+                <div class="metric-icon blue">👥</div>
+                <div class="metric-label">Total Customers</div>
+                <div class="metric-val blue">4,218</div>
+                <div class="metric-sub">+23 this week</div>
+              </div>
+              <div class="metric-card amber">
+                <div class="metric-icon amber">💎</div>
+                <div class="metric-label">Membership Rev.</div>
+                <div class="metric-val amber">₹84K</div>
+                <div class="metric-sub">This month</div>
+              </div>
+              <div class="metric-card success">
+                <div class="metric-icon success">📈</div>
+                <div class="metric-label">Monthly Revenue</div>
+                <div class="metric-val success">₹3.4L</div>
+                <div class="metric-sub">+12% vs last month</div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid-2 mb-20">
+              <!-- Weekly Revenue Chart -->
+              <div class="card">
+                <div class="section-hd">
+                  <div class="section-title">Weekly <em>Revenue</em></div>
+                  <span class="live-dot">LIVE</span>
+                </div>
+                <div class="chart-area" id="weekChart"></div>
+              </div>
+
+              <!-- Payment Methods -->
+              <div class="card">
+                <div class="section-hd">
+                  <div class="section-title">Payment <em>Methods</em></div>
+                  <div class="badge badge-gold">Today</div>
+                </div>
+                <div class="donut-wrap" style="height: 140px">
+                  <svg width="120" height="120" class="donut-svg">
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="44"
+                      fill="none"
+                      stroke="var(--ink-4)"
+                      stroke-width="14"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="44"
+                      fill="none"
+                      stroke="var(--gold-2)"
+                      stroke-width="14"
+                      stroke-dasharray="110 167"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="44"
+                      fill="none"
+                      stroke="var(--rose)"
+                      stroke-width="14"
+                      stroke-dasharray="62 215"
+                      stroke-dashoffset="-110"
+                      stroke-linecap="round"
+                    />
+                    <circle
+                      cx="60"
+                      cy="60"
+                      r="44"
+                      fill="none"
+                      stroke="var(--teal)"
+                      stroke-width="14"
+                      stroke-dasharray="105 172"
+                      stroke-dashoffset="-172"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                  <div class="donut-legend">
+                    <div class="legend-item">
+                      <div
+                        class="legend-dot"
+                        style="background: var(--gold-2)"
+                      ></div>
+                      UPI · 40%
+                    </div>
+                    <div class="legend-item">
+                      <div
+                        class="legend-dot"
+                        style="background: var(--rose)"
+                      ></div>
+                      Card · 23%
+                    </div>
+                    <div class="legend-item">
+                      <div
+                        class="legend-dot"
+                        style="background: var(--teal)"
+                      ></div>
+                      Cash · 37%
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tables Row -->
+            <div class="grid-2-1">
+              <!-- Today's Appointments -->
+              <div class="card">
+                <div class="section-hd">
+                  <div class="section-title">Today's <em>Appointments</em></div>
+                  <button
+                    class="btn btn-ghost btn-sm"
+                    onclick="goTo('appointments', null)"
+                  >
+                    View all →
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Customer</th>
+                        <th>Service</th>
+                        <th>Specialist</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dash-appts"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Live Activity Feed -->
+              <div class="card" style="display: flex; flex-direction: column">
+                <div class="section-hd">
+                  <div class="section-title">Live <em>Feed</em></div>
+                  <span class="live-dot">REAL-TIME</span>
+                </div>
+                <div class="live-feed" id="liveFeed"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: POS BILLING
+           ══════════════════════════════════════ -->
+          <div
+            class="view"
+            id="v-pos"
+            style="height: calc(100vh - 60px); padding: 16px; overflow: hidden"
+          >
+            <div class="pos-layout" style="height: 100%">
+              <!-- Left: Services -->
+              <div class="pos-left">
+                <!-- Filters & Search -->
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    flex-shrink: 0;
+                  "
+                >
+                  <div class="search-wrap" style="flex: 1">
+                    <span class="search-icon">🔍</span>
+                    <input
+                      type="text"
+                      placeholder="Search services, packages, products…"
+                      id="posSearch"
+                      oninput="posFilter()"
+                    />
+                  </div>
+                </div>
+
+                <!-- Category Tabs -->
+                <div class="cat-filter" style="flex-shrink: 0" id="catFilter">
+                  <button
+                    class="cat-tag active"
+                    onclick="posSetCat('all', this)"
+                  >
+                    All
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Hair', this)">
+                    💇 Hair
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Skin', this)">
+                    ✨ Skin
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Nails', this)">
+                    💅 Nails
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Bridal', this)">
+                    👰 Bridal
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Body', this)">
+                    🧖 Body
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Brow', this)">
+                    👁 Brow & Lash
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Package', this)">
+                    🎁 Packages
+                  </button>
+                  <button class="cat-tag" onclick="posSetCat('Product', this)">
+                    🛍 Products
+                  </button>
+                </div>
+
+                <!-- Service Grid -->
+                <div class="service-grid" id="posGrid"></div>
+              </div>
+
+              <!-- Right: Cart -->
+              <div class="pos-right">
+                <div class="cart-head">
+                  <div class="cart-ttl">
+                    🧾 Order
+                    <span class="cart-count-badge" id="cartCount">0</span>
+                  </div>
+                  <!-- Customer -->
+                  <div class="customer-lookup">
+                    <div class="input-wrap" style="flex: 1">
+                      <input
+                        type="text"
+                        id="custPhone"
+                        placeholder="Customer mobile…"
+                        style="border-radius: 8px"
+                      />
+                    </div>
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      onclick="lookupCustomer()"
+                    >
+                      Find
+                    </button>
+                  </div>
+                  <div
+                    id="custInfo"
+                    style="
+                      margin-top: 8px;
+                      font-size: 12px;
+                      color: var(--txt-3);
+                      min-height: 18px;
+                    "
+                  ></div>
+                </div>
+
+                <!-- Staff selection -->
+                <div
+                  style="
+                    padding: 10px 20px;
+                    border-bottom: 1px solid var(--border);
+                  "
+                >
+                  <select
+                    style="
+                      border-radius: 8px;
+                      font-size: 12px;
+                      padding: 7px 10px;
+                      color: var(--txt-2);
+                    "
+                  >
+                    <option>Assign Specialist…</option>
+                    <option>Neha K. — Hair Stylist</option>
+                    <option>Divya M. — Skin Specialist</option>
+                    <option>Arjun R. — Receptionist</option>
+                    <option>Preethi R. — Nail Artist</option>
+                    <option>Sneha D. — Makeup Artist</option>
+                  </select>
+                </div>
+
+                <div class="cart-items" id="cartItems">
+                  <div class="cart-empty">
+                    <div class="cart-empty-icon">✂️</div>
+                    <div>Add services, packages or products</div>
+                  </div>
+                </div>
+
+                <div class="cart-footer">
+                  <!-- Coupon -->
+                  <div style="display: flex; gap: 6px; margin-bottom: 12px">
+                    <input
+                      type="text"
+                      id="couponInput"
+                      placeholder="Coupon code…"
+                      style="
+                        border-radius: 8px;
+                        font-size: 12px;
+                        padding: 7px 10px;
+                      "
+                    />
+                    <button
+                      class="btn btn-ghost btn-sm"
+                      onclick="applyCoupon()"
+                    >
+                      Apply
+                    </button>
+                  </div>
+
+                  <!-- Totals -->
+                  <div class="total-row">
+                    <span>Subtotal</span><span id="subtotalVal">₹0</span>
+                  </div>
+                  <div class="total-row disc-row" id="discRow">
+                    <span id="discLabel">Discount (0%)</span
+                    ><span id="discVal" style="color: var(--success)">-₹0</span>
+                  </div>
+                  <div class="total-row">
+                    <span>GST (18%)</span><span id="gstVal">₹0</span>
+                  </div>
+                  <div class="total-row final">
+                    <span>Total</span><span class="val" id="totalVal">₹0</span>
+                  </div>
+
+                  <!-- Payment -->
+                  <div class="pay-methods">
+                    <button
+                      class="pay-btn active"
+                      onclick="setPay(this, 'UPI')"
+                    >
+                      📱 UPI
+                    </button>
+                    <button class="pay-btn" onclick="setPay(this, 'Cash')">
+                      💵 Cash
+                    </button>
+                    <button class="pay-btn" onclick="setPay(this, 'Card')">
+                      💳 Card
+                    </button>
+                  </div>
+
+                  <button class="checkout-btn" onclick="checkout()">
+                    Checkout &amp; Generate Invoice
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: APPOINTMENTS
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-appointments">
+            <div class="section-hd mb-20">
+              <div class="section-title">Appointment <em>Management</em></div>
+              <div style="display: flex; gap: 10px">
+                <div class="search-wrap" style="width: 240px">
+                  <span class="search-icon">🔍</span>
+                  <input
+                    type="text"
+                    placeholder="Search…"
+                    oninput="filterAppts(this.value)"
+                  />
+                </div>
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="openApptModal()"
+                >
+                  + New Appointment
+                </button>
+              </div>
+            </div>
+
+            <!-- Calendar strip -->
+            <div class="card mb-20" style="padding: 16px 20px">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  justify-content: space-between;
+                  margin-bottom: 14px;
+                "
+              >
+                <div
+                  style="font-size: 13px; font-weight: 600; color: var(--txt-2)"
+                >
+                  May 2026
+                </div>
+                <div style="display: flex; gap: 6px">
+                  <button class="btn btn-ghost btn-sm">‹</button>
+                  <button class="btn btn-ghost btn-sm">Today</button>
+                  <button class="btn btn-ghost btn-sm">›</button>
+                </div>
+              </div>
+              <div
+                id="calStrip"
+                style="
+                  display: flex;
+                  gap: 6px;
+                  overflow-x: auto;
+                  padding-bottom: 4px;
+                "
+              ></div>
+            </div>
+
+            <!-- Appointments + Staff Schedule -->
+            <div class="grid-2-1">
+              <div class="card">
+                <div class="section-hd mb-20">
+                  <div class="section-title">Today's <em>Timeline</em></div>
+                  <div style="display: flex; gap: 8px">
+                    <button class="cat-tag active">All Staff</button>
+                    <button class="cat-tag">In Progress</button>
+                    <button class="cat-tag">Pending</button>
+                  </div>
+                </div>
+                <div class="appt-timeline" id="apptTimeline"></div>
+              </div>
+
+              <div class="card">
+                <div class="section-title mb-16">Staff <em>Schedule</em></div>
+                <div
+                  id="staffSchedule"
+                  style="display: flex; flex-direction: column; gap: 10px"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: ATTENDANCE
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-attendance">
+            <div class="section-hd mb-20">
+              <div class="section-title">Staff <em>Attendance</em></div>
+              <div style="display: flex; gap: 10px">
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="switchAttMode('face', this)"
+                  id="btn-face"
+                  style="
+                    background: var(--gold-dim);
+                    border-color: var(--border-gold);
+                    color: var(--gold-2);
+                  "
+                >
+                  👁 Face Recognition
+                </button>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="switchAttMode('finger', this)"
+                  id="btn-finger"
+                >
+                  🫱 Fingerprint
+                </button>
+                <button
+                  class="btn btn-ghost btn-sm"
+                  onclick="switchAttMode('manual', this)"
+                  id="btn-manual"
+                >
+                  ✍ Manual
+                </button>
+              </div>
+            </div>
+
+            <div class="grid-1-2">
+              <!-- Attendance Panel -->
+              <div>
+                <!-- Face Recognition Panel -->
+                <div id="att-face">
+                  <div class="card mb-16">
+                    <div class="section-title mb-16">
+                      Face <em>Recognition</em>
+                    </div>
+                    <div class="face-cam-area">
+                      <video
+                        id="faceVideo"
+                        autoplay
+                        playsinline
+                        muted
+                        style="
+                          width: 100%;
+                          height: 100%;
+                          object-fit: cover;
+                          border-radius: 18px;
+                          position: absolute;
+                          inset: 0;
+                        "
+                      ></video>
+
+                      <div class="face-overlay"></div>
+
+                      <div
+                        class="face-cam-label"
+                        style="position: relative; z-index: 2"
+                      >
+                        Position face in frame
+                      </div>
+
+                      <div
+                        class="cam-scanning"
+                        id="camStatus"
+                        style="position: relative; z-index: 2"
+                      >
+                        CAMERA OFF
+                      </div>
+                    </div>
+                    <div style="margin-top: 14px">
+                      <div
+                        style="
+                          display: flex;
+                          justify-content: space-between;
+                          font-size: 12px;
+                          color: var(--txt-3);
+                          margin-bottom: 6px;
+                        "
+                      >
+                        <span>Confidence</span>
+                        <span id="confVal">0%</span>
+                      </div>
+                      <div class="confidence-bar">
+                        <div
+                          class="confidence-fill"
+                          id="confBar"
+                          style="width: 0%"
+                        ></div>
+                      </div>
+                    </div>
+                    <div
+                      id="faceResult"
+                      style="
+                        margin-top: 12px;
+                        font-size: 13px;
+                        color: var(--txt-3);
+                        text-align: center;
+                        min-height: 18px;
+                      "
+                    ></div>
+                  </div>
+                  <div style="display: flex; gap: 8px">
+                    <button
+                      class="btn btn-primary w-full"
+                      onclick="startScan()"
+                    >
+                      Start Camera Scan
+                    </button>
+                    <button
+                      class="btn btn-ghost"
+                      onclick="markManual()"
+                      style="flex-shrink: 0"
+                    >
+                      Manual
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Fingerprint Panel -->
+                <div id="att-finger" style="display: none">
+                  <div class="card mb-16">
+                    <div class="section-title mb-16">
+                      Fingerprint <em>Scanner</em>
+                    </div>
+                    <div class="face-cam-area" style="aspect-ratio: 1">
+                      <div style="font-size: 48px; opacity: 0.4">👆</div>
+                      <div class="face-cam-label">Place finger on scanner</div>
+                      <div class="cam-scanning">READY</div>
+                    </div>
+                    <div
+                      style="
+                        margin-top: 14px;
+                        padding: 12px;
+                        background: var(--warn-dim);
+                        border: 1px solid rgba(212, 165, 106, 0.3);
+                        border-radius: 10px;
+                        font-size: 12px;
+                        color: var(--warn);
+                      "
+                    >
+                      ⚠ Biometric scanner hardware not detected. Connect USB
+                      fingerprint scanner to enable.
+                    </div>
+                  </div>
+                  <button class="btn btn-ghost w-full">
+                    Configure Scanner
+                  </button>
+                </div>
+
+                <!-- Manual Panel -->
+                <div id="att-manual" style="display: none">
+                  <div class="card mb-16">
+                    <div class="section-title mb-16">
+                      Manual <em>Attendance</em>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Select Staff</label>
+                      <select>
+                        <option>Neha K. — Hair Stylist</option>
+                        <option>Divya M. — Skin Specialist</option>
+                        <option>Arjun R. — Receptionist</option>
+                        <option>Preethi R. — Nail Artist</option>
+                        <option>Sneha D. — Makeup Artist</option>
+                        <option>Kiran B. — Spa Therapist</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Type</label>
+                      <div style="display: flex; gap: 8px">
+                        <button class="pay-btn active" style="flex: 1">
+                          Check-in
+                        </button>
+                        <button class="pay-btn" style="flex: 1">
+                          Check-out
+                        </button>
+                      </div>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label">Status</label>
+                      <select>
+                        <option>Present</option>
+                        <option>Late</option>
+                        <option>Half Day</option>
+                        <option>Leave</option>
+                      </select>
+                    </div>
+                    <button
+                      class="btn btn-primary w-full"
+                      onclick="
+                        showToast('Attendance marked manually', 'success')
+                      "
+                    >
+                      Mark Attendance
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Attendance Table -->
+              <div class="card">
+                <div class="section-hd mb-16">
+                  <div class="section-title">Today's <em>Records</em></div>
+                  <div class="badge badge-gold" id="attDate"></div>
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Staff</th>
+                        <th>Role</th>
+                        <th>In</th>
+                        <th>Out</th>
+                        <th>Hours</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="attTable"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: CUSTOMERS
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-customers">
+            <div class="section-hd mb-20">
+              <div class="section-title">Customer <em>Management</em></div>
+              <div style="display: flex; gap: 10px">
+                <div class="search-wrap" style="width: 280px">
+                  <span class="search-icon">🔍</span>
+                  <input
+                    type="text"
+                    placeholder="Search by name, mobile…"
+                    oninput="filterCustomers(this.value)"
+                  />
+                </div>
+                <button
+                  class="btn btn-primary btn-sm"
+                  onclick="openCustModal()"
+                >
+                  + Add Customer
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="metrics-row"
+              style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px"
+            >
+              <div class="metric-card blue">
+                <div class="metric-icon blue">👥</div>
+                <div class="metric-label">Total</div>
+                <div class="metric-val blue">4,218</div>
+              </div>
+              <div class="metric-card gold">
+                <div class="metric-icon gold">💎</div>
+                <div class="metric-label">Members</div>
+                <div class="metric-val gold">318</div>
+              </div>
+              <div class="metric-card success">
+                <div class="metric-icon success">📅</div>
+                <div class="metric-label">This Month</div>
+                <div class="metric-val success">142</div>
+              </div>
+              <div class="metric-card rose">
+                <div class="metric-icon rose">🎂</div>
+                <div class="metric-label">Birthdays Today</div>
+                <div class="metric-val rose">3</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Mobile</th>
+                      <th>Membership</th>
+                      <th>Visits</th>
+                      <th>Total Spent</th>
+                      <th>Loyalty Pts</th>
+                      <th>Last Visit</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="custTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: MEMBERSHIPS
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-membership">
+            <div class="section-hd mb-20">
+              <div class="section-title">Membership <em>Plans</em></div>
+              <button
+                class="btn btn-primary btn-sm"
+                onclick="showToast('Membership sale recorded', 'success')"
+              >
+                + Sell Membership
+              </button>
+            </div>
+
+            <!-- Plan Cards -->
+            <div class="membership-grid mb-24">
+              <div class="mem-card mem-silver">
+                <div class="mem-type">Silver</div>
+                <div class="mem-price">₹2,999</div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: rgba(160, 160, 192, 0.6);
+                    margin-bottom: 12px;
+                  "
+                >
+                  6 months validity
+                </div>
+                <div class="mem-benefit">10% off all services</div>
+                <div class="mem-benefit">Priority booking</div>
+                <div class="mem-benefit">Free birthday service</div>
+                <div class="mem-benefit">Monthly newsletter</div>
+                <button
+                  class="btn btn-ghost w-full"
+                  style="
+                    margin-top: 16px;
+                    font-size: 12px;
+                    border-color: rgba(160, 160, 200, 0.3);
+                    color: #a0a0c0;
+                  "
+                  onclick="showToast('Silver membership sold', 'success')"
+                >
+                  Enroll Customer
+                </button>
+              </div>
+              <div class="mem-card mem-gold">
+                <div class="mem-type">Gold</div>
+                <div class="mem-price">₹5,499</div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: rgba(200, 169, 110, 0.5);
+                    margin-bottom: 12px;
+                  "
+                >
+                  12 months validity
+                </div>
+                <div class="mem-benefit">15% off all services</div>
+                <div class="mem-benefit">Priority booking + slots</div>
+                <div class="mem-benefit">Free birthday treatment</div>
+                <div class="mem-benefit">Complimentary beverage</div>
+                <div class="mem-benefit">5× loyalty multiplier</div>
+                <button
+                  class="btn btn-primary w-full"
+                  style="margin-top: 16px; font-size: 12px"
+                  onclick="showToast('Gold membership sold', 'success')"
+                >
+                  Enroll Customer
+                </button>
+              </div>
+              <div class="mem-card mem-platinum">
+                <div class="mem-type">Platinum</div>
+                <div class="mem-price">₹9,999</div>
+                <div
+                  style="
+                    font-size: 11px;
+                    color: rgba(107, 191, 181, 0.5);
+                    margin-bottom: 12px;
+                  "
+                >
+                  12 months + benefits
+                </div>
+                <div class="mem-benefit">20% off everything</div>
+                <div class="mem-benefit">Dedicated stylist</div>
+                <div class="mem-benefit">Free monthly facial</div>
+                <div class="mem-benefit">VIP event invites</div>
+                <div class="mem-benefit">10× loyalty points</div>
+                <button
+                  class="btn w-full"
+                  style="
+                    margin-top: 16px;
+                    font-size: 12px;
+                    background: var(--teal-dim);
+                    border-color: rgba(107, 191, 181, 0.4);
+                    color: var(--teal);
+                  "
+                  onclick="showToast('Platinum membership sold 🎉', 'success')"
+                >
+                  Enroll Customer
+                </button>
+              </div>
+            </div>
+
+            <!-- Active Memberships Table -->
+            <div class="card">
+              <div class="section-hd mb-16">
+                <div class="section-title">Active <em>Members</em></div>
+                <div style="display: flex; gap: 8px">
+                  <span class="badge badge-gold">Silver: 142</span>
+                  <span class="badge badge-warn">Gold: 98</span>
+                  <span class="badge badge-teal">Platinum: 34</span>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Plan</th>
+                      <th>Enrolled</th>
+                      <th>Expires</th>
+                      <th>Points</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="memTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: INVENTORY
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-inventory">
+            <div class="section-hd mb-20">
+              <div class="section-title">Inventory <em>Management</em></div>
+              <div style="display: flex; gap: 10px">
+                <div class="search-wrap" style="width: 240px">
+                  <span class="search-icon">🔍</span>
+                  <input type="text" placeholder="Search products…" />
+                </div>
+                <button class="btn btn-primary btn-sm">+ Add Product</button>
+              </div>
+            </div>
+
+            <div
+              class="metrics-row"
+              style="grid-template-columns: repeat(4, 1fr); margin-bottom: 20px"
+            >
+              <div class="metric-card blue">
+                <div class="metric-icon blue">📦</div>
+                <div class="metric-label">Total Products</div>
+                <div class="metric-val blue">84</div>
+              </div>
+              <div class="metric-card warn">
+                <div class="metric-icon amber">⚠️</div>
+                <div class="metric-label">Low Stock</div>
+                <div class="metric-val amber">7</div>
+              </div>
+              <div
+                class="metric-card danger"
+                style="--danger-dim: rgba(212, 107, 107, 0.1)"
+              >
+                <div class="metric-icon" style="background: var(--danger-dim)">
+                  🚨
+                </div>
+                <div class="metric-label">Out of Stock</div>
+                <div class="metric-val" style="color: var(--danger)">2</div>
+              </div>
+              <div class="metric-card success">
+                <div class="metric-icon success">💰</div>
+                <div class="metric-label">Inventory Value</div>
+                <div class="metric-val success">₹1.2L</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Category</th>
+                      <th>Stock</th>
+                      <th>Reorder At</th>
+                      <th>Price</th>
+                      <th>Supplier</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- ══════════════════════════════════════
+           VIEW: ANALYTICS
+           ══════════════════════════════════════ -->
+          <div class="view" id="v-analytics">
+            <div class="section-hd mb-20">
+              <div class="section-title">Business <em>Analytics</em></div>
+              <div style="display: flex; gap: 8px">
+                <button class="cat-tag active">Monthly</button>
+                <button class="cat-tag">Weekly</button>
+                <button class="cat-tag">Daily</button>
+                <button class="cat-tag">Yearly</button>
+              </div>
+            </div>
+
+            <!-- KPI Row -->
+            <div class="metrics-row mb-20">
+              <div class="metric-card gold">
+                <div class="metric-icon gold">📈</div>
+                <div class="metric-label">Monthly Revenue</div>
+                <div class="metric-val gold">₹3,42,800</div>
+                <div class="metric-sub">+12.4% vs last month</div>
+              </div>
+              <div class="metric-card teal">
+                <div class="metric-icon teal">🧾</div>
+                <div class="metric-label">Invoices</div>
+                <div class="metric-val teal">482</div>
+                <div class="metric-sub">avg ₹711 per bill</div>
+              </div>
+              <div class="metric-card rose">
+                <div class="metric-icon rose">👥</div>
+                <div class="metric-label">New Customers</div>
+                <div class="metric-val rose">142</div>
+                <div class="metric-sub">+18 vs last month</div>
+              </div>
+              <div class="metric-card amber">
+                <div class="metric-icon amber">💎</div>
+                <div class="metric-label">Membership Sales</div>
+                <div class="metric-val amber">₹84,000</div>
+                <div class="metric-sub">34 new members</div>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid-2 mb-20">
+              <!-- Monthly Trend -->
+              <div class="card">
+                <div class="section-hd">
+                  <div class="section-title">Monthly <em>Trend</em></div>
+                  <span style="font-size: 11px; color: var(--txt-3)"
+                    >Last 6 months</span
+                  >
+                </div>
+                <div class="chart-area" id="monthChart"></div>
+              </div>
+
+              <!-- Top Services -->
+              <div class="card">
+                <div class="section-hd">
+                  <div class="section-title">Top <em>Services</em></div>
+                  <div class="badge badge-gold">This month</div>
+                </div>
+                <div id="topSvcs" style="margin-top: 4px"></div>
+              </div>
+            </div>
+
+            <!-- Staff + Payments -->
+            <div class="grid-2">
+              <!-- Staff Performance -->
+              <div class="card">
+                <div class="section-title mb-16">
+                  Staff <em>Performance</em>
+                </div>
+                <div
+                  id="staffPerf"
+                  style="display: flex; flex-direction: column; gap: 10px"
+                ></div>
+              </div>
+
+              <!-- Payment Breakdown -->
+              <div class="card">
+                <div class="section-title mb-16">
+                  Revenue by <em>Payment Method</em>
+                </div>
+                <div class="pay-breakdown" id="payBreakdown"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- content-area -->
+      </div>
+      <!-- main -->
+    </div>
+    <!-- shell -->
+
+    <!-- ─── MODALS ────────────────────────────────────────────────── -->
+    <div
+      class="modal-bg"
+      id="apptModal"
+      onclick="closeModal('apptModal', event)"
+    >
+      <div class="modal">
+        <div class="modal-hd">
+          <div class="modal-title">
+            New <span style="color: var(--gold)">Appointment</span>
+          </div>
+          <div
+            class="modal-close"
+            onclick="
+              document.getElementById('apptModal').classList.remove('open')
+            "
+          >
+            ✕
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Customer Mobile</label
+          ><input type="text" placeholder="+91 98765 43210" />
+        </div>
+        <div class="grid-2" style="gap: 12px">
+          <div class="form-group">
+            <label class="form-label">Service</label>
+            <select>
+              <option>Haircut (Men)</option>
+              <option>Haircut (Women)</option>
+              <option>Balayage</option>
+              <option>Bridal Makeup</option>
+              <option>Facial (Classic)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Specialist</label>
+            <select>
+              <option>Neha K.</option>
+              <option>Divya M.</option>
+              <option>Preethi R.</option>
+              <option>Sneha D.</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 12px">
+          <div class="form-group">
+            <label class="form-label">Date</label><input type="date" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Time</label
+            ><input type="time" value="10:00" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Booking Source</label>
+          <div style="display: flex; gap: 6px">
+            <button class="cat-tag active">Walk-in</button>
+            <button class="cat-tag">WhatsApp</button>
+            <button class="cat-tag">App</button>
+            <button class="cat-tag">Phone</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Notes</label
+          ><textarea
+            placeholder="Special requests…"
+            style="border-radius: 10px; height: 72px; resize: none"
+          ></textarea>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end">
+          <button
+            class="btn btn-ghost"
+            onclick="
+              document.getElementById('apptModal').classList.remove('open')
+            "
+          >
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveAppt()">
+            Book Appointment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal-bg"
+      id="custModal"
+      onclick="closeModal('custModal', event)"
+    >
+      <div class="modal">
+        <div class="modal-hd">
+          <div class="modal-title">
+            New <span style="color: var(--gold)">Customer</span>
+          </div>
+          <div
+            class="modal-close"
+            onclick="
+              document.getElementById('custModal').classList.remove('open')
+            "
+          >
+            ✕
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 12px">
+          <div class="form-group">
+            <label class="form-label">Full Name</label
+            ><input type="text" placeholder="Customer name" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Mobile</label
+            ><input type="text" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 12px">
+          <div class="form-group">
+            <label class="form-label">Email</label
+            ><input type="email" placeholder="email@example.com" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Birthday</label><input type="date" />
+          </div>
+        </div>
+        <div class="grid-2" style="gap: 12px">
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Preferred Specialist</label>
+            <select>
+              <option>No preference</option>
+              <option>Neha K.</option>
+              <option>Divya M.</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: flex-end">
+          <button
+            class="btn btn-ghost"
+            onclick="
+              document.getElementById('custModal').classList.remove('open')
+            "
+          >
+            Cancel
+          </button>
+          <button class="btn btn-primary" onclick="saveCust()">
+            Add Customer
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Invoice Success Modal -->
+    <div class="modal-bg" id="invoiceModal">
+      <div class="modal" style="text-align: center">
+        <div style="font-size: 48px; margin-bottom: 12px">✅</div>
+        <div class="modal-title" style="font-size: 22px; margin-bottom: 8px">
+          Invoice Generated
+        </div>
+        <div
+          id="invNumber"
+          style="
+            font-family: var(--font-mono);
+            font-size: 14px;
+            color: var(--gold);
+            margin-bottom: 16px;
+          "
+        ></div>
+        <div
+          id="invDetails"
+          style="font-size: 13px; color: var(--txt-3); margin-bottom: 20px"
+        ></div>
+        <div
+          style="
+            background: var(--success-dim);
+            border: 1px solid rgba(107, 191, 142, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12px;
+            color: var(--success);
+            margin-bottom: 20px;
+          "
+        >
+          📱 WhatsApp invoice sent to customer
+        </div>
+        <div style="display: flex; gap: 10px; justify-content: center">
+          <button
+            class="btn btn-ghost"
+            onclick="
+              document.getElementById('invoiceModal').classList.remove('open')
+            "
+          >
+            Close
+          </button>
+          <button
+            class="btn btn-primary"
+            onclick="
+              document.getElementById('invoiceModal').classList.remove('open')
+            "
+          >
+            New Bill
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Stack -->
+    <div class="toast-stack" id="toastStack"></div>
+
+    <script>
+      // ─── REAL-TIME STATE ─────────────────────────────────────────
+      let todayRevenue = 0;
+      let invoiceSeq = 1;
+      let cart = [];
+      let posCat = "all";
+      let selectedPay = "UPI";
+      let scanInterval = null;
+
+      // ─── DATA LAYER ───────────────────────────────────────────────
+      const SERVICES = [
+        {
+          id: 1,
+          name: "Haircut (Men)",
+          cat: "Hair",
+          dur: "30 min",
+          price: 250,
+          img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=300&q=70",
+        },
+        {
+          id: 2,
+          name: "Haircut (Women)",
+          cat: "Hair",
+          dur: "45 min",
+          price: 400,
+          img: "https://images.unsplash.com/photo-1560066984-138dadb4c035?w=300&q=70",
+        },
+        {
+          id: 3,
+          name: "Hair Colouring",
+          cat: "Hair",
+          dur: "90 min",
+          price: 1200,
+          img: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=300&q=70",
+        },
+        {
+          id: 4,
+          name: "Balayage",
+          cat: "Hair",
+          dur: "120 min",
+          price: 2500,
+          img: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=300&q=70",
+        },
+        {
+          id: 5,
+          name: "Keratin Treatment",
+          cat: "Hair",
+          dur: "150 min",
+          price: 3500,
+          img: "https://images.unsplash.com/photo-1559599101-f09722fb4948?w=300&q=70",
+        },
+        {
+          id: 6,
+          name: "Blow Dry & Style",
+          cat: "Hair",
+          dur: "40 min",
+          price: 350,
+          img: "https://images.unsplash.com/photo-1562322140-8baeececf3df?w=300&q=70",
+        },
+        {
+          id: 7,
+          name: "Beard Styling",
+          cat: "Hair",
+          dur: "30 min",
+          price: 200,
+          img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=300&q=70",
+        },
+        {
+          id: 8,
+          name: "Facial (Classic)",
+          cat: "Skin",
+          dur: "60 min",
+          price: 800,
+          img: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=300&q=70",
+        },
+        {
+          id: 9,
+          name: "Anti-Aging Facial",
+          cat: "Skin",
+          dur: "75 min",
+          price: 1500,
+          img: "https://images.unsplash.com/photo-1516975080664-ed2fc6a32937?w=300&q=70",
+        },
+        {
+          id: 10,
+          name: "Make-Up Services",
+          cat: "Skin",
+          dur: "60 min",
+          price: 1500,
+          img: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=300&q=70",
+        },
+        {
+          id: 11,
+          name: "Microblading",
+          cat: "Skin",
+          dur: "120 min",
+          price: 6000,
+          img: "https://images.unsplash.com/photo-1519311965067-36d3e5f33d39?w=300&q=70",
+        },
+        {
+          id: 12,
+          name: "Manicure",
+          cat: "Nails",
+          dur: "45 min",
+          price: 400,
+          img: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=70",
+        },
+        {
+          id: 13,
+          name: "Pedicure",
+          cat: "Nails",
+          dur: "60 min",
+          price: 500,
+          img: "https://images.unsplash.com/photo-1519014816548-bf5fe059798b?w=300&q=70",
+        },
+        {
+          id: 14,
+          name: "Acrylic Nails",
+          cat: "Nails",
+          dur: "90 min",
+          price: 1200,
+          img: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=70",
+        },
+        {
+          id: 15,
+          name: "Bridal Makeup",
+          cat: "Bridal",
+          dur: "120 min",
+          price: 8000,
+          img: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=300&q=70",
+        },
+        {
+          id: 16,
+          name: "Bridal Hair",
+          cat: "Bridal",
+          dur: "90 min",
+          price: 5000,
+          img: "https://images.unsplash.com/photo-1519741497674-611481863552?w=300&q=70",
+        },
+        {
+          id: 17,
+          name: "Wedding Prep Package",
+          cat: "Bridal",
+          dur: "300 min",
+          price: 15000,
+          img: "https://images.unsplash.com/photo-1594938298603-c8148c4b4f27?w=300&q=70",
+        },
+        {
+          id: 18,
+          name: "Body Massage",
+          cat: "Body",
+          dur: "60 min",
+          price: 1200,
+          img: "https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=300&q=70",
+        },
+        {
+          id: 19,
+          name: "Spa Services",
+          cat: "Body",
+          dur: "90 min",
+          price: 2000,
+          img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=300&q=70",
+        },
+        {
+          id: 20,
+          name: "Full Body Waxing",
+          cat: "Body",
+          dur: "90 min",
+          price: 1500,
+          img: "https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=300&q=70",
+        },
+        {
+          id: 21,
+          name: "Eyebrow Threading",
+          cat: "Brow",
+          dur: "15 min",
+          price: 80,
+          img: "https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=300&q=70",
+        },
+        {
+          id: 22,
+          name: "Brow Lamination",
+          cat: "Brow",
+          dur: "45 min",
+          price: 800,
+          img: "https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?w=300&q=70",
+        },
+        {
+          id: 23,
+          name: "Eyelash Extensions",
+          cat: "Brow",
+          dur: "90 min",
+          price: 2500,
+          img: "https://images.unsplash.com/photo-1519311965067-36d3e5f33d39?w=300&q=70",
+        },
+        {
+          id: 24,
+          name: "Lash Lift",
+          cat: "Brow",
+          dur: "60 min",
+          price: 1200,
+          img: "https://images.unsplash.com/photo-1519311965067-36d3e5f33d39?w=300&q=70",
+        },
+        // Packages
+        {
+          id: "p1",
+          name: "Haircut + Beard Combo",
+          cat: "Package",
+          dur: "60 min",
+          price: 400,
+          saving: 50,
+          img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=300&q=70",
+        },
+        {
+          id: "p2",
+          name: "Facial + Spa Combo",
+          cat: "Package",
+          dur: "150 min",
+          price: 2500,
+          saving: 700,
+          img: "https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=300&q=70",
+        },
+        {
+          id: "p3",
+          name: "Bridal Bliss Package",
+          cat: "Package",
+          dur: "300 min",
+          price: 18000,
+          saving: 4000,
+          img: "https://images.unsplash.com/photo-1594938298603-c8148c4b4f27?w=300&q=70",
+        },
+        {
+          id: "p4",
+          name: "Mani + Pedi Combo",
+          cat: "Package",
+          dur: "90 min",
+          price: 800,
+          saving: 100,
+          img: "https://images.unsplash.com/photo-1604654894610-df63bc536371?w=300&q=70",
+        },
+        {
+          id: "p5",
+          name: "Colour + Keratin Bundle",
+          cat: "Package",
+          dur: "210 min",
+          price: 4500,
+          saving: 1000,
+          img: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=300&q=70",
+        },
+        // Products
+        {
+          id: "pr1",
+          name: "Schwarzkopf Shampoo",
+          cat: "Product",
+          dur: "",
+          price: 450,
+          stock: 24,
+          img: "https://images.unsplash.com/photo-1626808642875-0aa545482dfb?w=300&q=70",
+        },
+        {
+          id: "pr2",
+          name: "L'Oréal Hair Mask",
+          cat: "Product",
+          dur: "",
+          price: 650,
+          stock: 18,
+          img: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=300&q=70",
+        },
+        {
+          id: "pr3",
+          name: "Gatsby Hair Wax",
+          cat: "Product",
+          dur: "",
+          price: 280,
+          stock: 32,
+          img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=300&q=70",
+        },
+        {
+          id: "pr4",
+          name: "Beard Oil 50ml",
+          cat: "Product",
+          dur: "",
+          price: 350,
+          stock: 15,
+          img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?w=300&q=70",
+        },
+        {
+          id: "pr5",
+          name: "Vitamin C Serum",
+          cat: "Product",
+          dur: "",
+          price: 780,
+          stock: 3,
+          img: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=300&q=70",
+        },
+        {
+          id: "pr6",
+          name: "Keratin Conditioner",
+          cat: "Product",
+          dur: "",
+          price: 520,
+          stock: 12,
+          img: "https://images.unsplash.com/photo-1559599101-f09722fb4948?w=300&q=70",
+        },
+      ];
+
+      const APPOINTMENTS = [
+        {
+          id: 1,
+          cust: "Priya Sharma",
+          svc: "Bridal Makeup",
+          spec: "Sneha D.",
+          time: "10:00 AM",
+          dur: "120 min",
+          status: "confirmed",
+          source: "WhatsApp",
+        },
+        {
+          id: 2,
+          cust: "Rahul Verma",
+          svc: "Haircut + Beard",
+          spec: "Arjun R.",
+          time: "10:30 AM",
+          dur: "60 min",
+          status: "inprogress",
+          source: "Walk-in",
+        },
+        {
+          id: 3,
+          cust: "Anjali Mehta",
+          svc: "Balayage",
+          spec: "Neha K.",
+          time: "11:00 AM",
+          dur: "120 min",
+          status: "confirmed",
+          source: "WhatsApp",
+        },
+        {
+          id: 4,
+          cust: "Karan Patel",
+          svc: "Keratin Treatment",
+          spec: "Divya M.",
+          time: "12:00 PM",
+          dur: "150 min",
+          status: "pending",
+          source: "WhatsApp",
+        },
+        {
+          id: 5,
+          cust: "Meera Nair",
+          svc: "Facial + Spa",
+          spec: "Preethi R.",
+          time: "01:00 PM",
+          dur: "150 min",
+          status: "confirmed",
+          source: "App",
+        },
+        {
+          id: 6,
+          cust: "Vijay Kumar",
+          svc: "Hair Colouring",
+          spec: "Neha K.",
+          time: "02:00 PM",
+          dur: "90 min",
+          status: "pending",
+          source: "WhatsApp",
+        },
+        {
+          id: 7,
+          cust: "Sunita Reddy",
+          svc: "Mani + Pedi",
+          spec: "Preethi R.",
+          time: "03:00 PM",
+          dur: "90 min",
+          status: "confirmed",
+          source: "Walk-in",
+        },
+        {
+          id: 8,
+          cust: "Deepa Singh",
+          svc: "Anti-Aging Facial",
+          spec: "Divya M.",
+          time: "04:00 PM",
+          dur: "75 min",
+          status: "pending",
+          source: "WhatsApp",
+        },
+      ];
+
+      const STAFF_ATT = [
+        {
+          name: "Neha K.",
+          role: "Hair Stylist",
+          in: "09:02",
+          out: "—",
+          hours: "Running",
+          method: "Face",
+          status: "present",
+        },
+        {
+          name: "Divya M.",
+          role: "Skin Specialist",
+          in: "09:15",
+          out: "—",
+          hours: "Running",
+          method: "Face",
+          status: "present",
+        },
+        {
+          name: "Arjun R.",
+          role: "Receptionist",
+          in: "08:58",
+          out: "—",
+          hours: "Running",
+          method: "Manual",
+          status: "present",
+        },
+        {
+          name: "Preethi R.",
+          role: "Nail Artist",
+          in: "09:30",
+          out: "—",
+          hours: "Running",
+          method: "Face",
+          status: "present",
+        },
+        {
+          name: "Sneha D.",
+          role: "Makeup Artist",
+          in: "—",
+          out: "—",
+          hours: "—",
+          method: "—",
+          status: "absent",
+        },
+        {
+          name: "Kiran B.",
+          role: "Spa Therapist",
+          in: "10:05",
+          out: "—",
+          hours: "Running",
+          method: "Fingerprint",
+          status: "late",
+        },
+        {
+          name: "Rohan M.",
+          role: "Hair Colorist",
+          in: "09:00",
+          out: "—",
+          hours: "Running",
+          method: "Face",
+          status: "present",
+        },
+        {
+          name: "Pooja S.",
+          role: "Receptionist",
+          in: "09:01",
+          out: "—",
+          hours: "Running",
+          method: "Manual",
+          status: "present",
+        },
+      ];
+
+      const CUSTOMERS_DATA = [
+        {
+          name: "Priya Sharma",
+          mobile: "9876543210",
+          mem: "GOLD",
+          visits: 18,
+          spent: 42800,
+          pts: 4280,
+          last: "2 days ago",
+        },
+        {
+          name: "Anjali Mehta",
+          mobile: "9876543212",
+          mem: "PLATINUM",
+          visits: 32,
+          spent: 98400,
+          pts: 9840,
+          last: "Today",
+        },
+        {
+          name: "Meera Nair",
+          mobile: "9876543214",
+          mem: "SILVER",
+          visits: 8,
+          spent: 14200,
+          pts: 1420,
+          last: "1 week ago",
+        },
+        {
+          name: "Rahul Verma",
+          mobile: "9876543211",
+          mem: "NONE",
+          visits: 4,
+          spent: 3800,
+          pts: 380,
+          last: "3 days ago",
+        },
+        {
+          name: "Sunita Reddy",
+          mobile: "9876543218",
+          mem: "GOLD",
+          visits: 24,
+          spent: 58600,
+          pts: 5860,
+          last: "Today",
+        },
+        {
+          name: "Deepa Singh",
+          mobile: "9876543220",
+          mem: "SILVER",
+          visits: 11,
+          spent: 21000,
+          pts: 2100,
+          last: "5 days ago",
+        },
+        {
+          name: "Karan Patel",
+          mobile: "9876543213",
+          mem: "NONE",
+          visits: 2,
+          spent: 900,
+          pts: 90,
+          last: "2 weeks ago",
+        },
+        {
+          name: "Vijay Kumar",
+          mobile: "9876543216",
+          mem: "GOLD",
+          visits: 15,
+          spent: 34500,
+          pts: 3450,
+          last: "3 days ago",
+        },
+      ];
+
+      const MEM_TABLE = [
+        {
+          name: "Anjali Mehta",
+          plan: "PLATINUM",
+          enrolled: "Jan 2026",
+          expires: "Jan 2027",
+          pts: 9840,
+        },
+        {
+          name: "Priya Sharma",
+          plan: "GOLD",
+          enrolled: "Mar 2026",
+          expires: "Mar 2027",
+          pts: 4280,
+        },
+        {
+          name: "Sunita Reddy",
+          plan: "GOLD",
+          enrolled: "Feb 2026",
+          expires: "Feb 2027",
+          pts: 5860,
+        },
+        {
+          name: "Meera Nair",
+          plan: "SILVER",
+          enrolled: "Nov 2025",
+          expires: "May 2026",
+          pts: 1420,
+        },
+        {
+          name: "Deepa Singh",
+          plan: "SILVER",
+          enrolled: "Dec 2025",
+          expires: "Jun 2026",
+          pts: 2100,
+        },
+        {
+          name: "Vijay Kumar",
+          plan: "GOLD",
+          enrolled: "Apr 2026",
+          expires: "Apr 2027",
+          pts: 3450,
+        },
+      ];
+
+      const INVENTORY_DATA = [
+        {
+          name: "Schwarzkopf Shampoo",
+          cat: "Haircare",
+          stock: 24,
+          reorder: 5,
+          price: 450,
+          supplier: "Schwarzkopf India",
+        },
+        {
+          name: "L'Oréal Hair Mask",
+          cat: "Haircare",
+          stock: 18,
+          reorder: 4,
+          price: 650,
+          supplier: "L'Oréal India",
+        },
+        {
+          name: "Gatsby Hair Wax",
+          cat: "Styling",
+          stock: 32,
+          reorder: 8,
+          price: 280,
+          supplier: "Mandom India",
+        },
+        {
+          name: "Beard Oil 50ml",
+          cat: "Grooming",
+          stock: 15,
+          reorder: 5,
+          price: 350,
+          supplier: "Bombay Shaving Co.",
+        },
+        {
+          name: "Vitamin C Serum",
+          cat: "Skincare",
+          stock: 3,
+          reorder: 5,
+          price: 780,
+          supplier: "Minimalist India",
+        },
+        {
+          name: "Keratin Conditioner",
+          cat: "Haircare",
+          stock: 12,
+          reorder: 4,
+          price: 520,
+          supplier: "TRESemmé India",
+        },
+        {
+          name: "Nail Polish Set",
+          cat: "Nails",
+          stock: 0,
+          reorder: 3,
+          price: 420,
+          supplier: "OPI India",
+        },
+        {
+          name: "Face Wash (Oat)",
+          cat: "Skincare",
+          stock: 8,
+          reorder: 6,
+          price: 340,
+          supplier: "Biotique India",
+        },
+      ];
+
+      // ─── CLOCK ────────────────────────────────────────────────────
+      function tick() {
+        const now = new Date();
+        document.getElementById("clock").textContent = now.toLocaleTimeString(
+          "en-IN",
+          { hour: "2-digit", minute: "2-digit" },
+        );
+        document.getElementById("dateDisp").textContent =
+          now.toLocaleDateString("en-IN", {
+            weekday: "short",
+            day: "2-digit",
+            month: "short",
+          });
+        const d = now.toLocaleDateString("en-IN", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+        });
+        const el = document.getElementById("attDate");
+        if (el)
+          el.textContent = now.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      // ─── NAVIGATION ───────────────────────────────────────────────
+      const pageTitles = {
+        dashboard: ["AURA", "Dashboard"],
+        pos: ["POS", "Billing"],
+        appointments: ["Appointment", "Management"],
+        attendance: ["Staff", "Attendance"],
+        customers: ["Customer", "Management"],
+        membership: ["Membership", "System"],
+        inventory: ["Inventory", "Management"],
+        analytics: ["Business", "Analytics"],
+      };
+
+      function goTo(name, el) {
+        document
+          .querySelectorAll(".view")
+          .forEach((v) => v.classList.remove("active"));
+        document.getElementById("v-" + name).classList.add("active");
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+        if (el) el.classList.add("active");
+        const t = pageTitles[name] || [name, ""];
+        document.getElementById("pageTitle").innerHTML =
+          `${t[0]} <span>${t[1]}</span>`;
+      }
+
+      // ─── TOAST ────────────────────────────────────────────────────
+      function showToast(msg, type = "info") {
+        const stack = document.getElementById("toastStack");
+        const icons = { success: "✅", error: "❌", info: "💡", wa: "📱" };
+        const t = document.createElement("div");
+        t.className = `toast ${type}`;
+        t.innerHTML = `<span>${icons[type] || "💡"}</span><span>${msg}</span>`;
+        stack.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transform = "translateY(8px)";
+          t.style.transition = "all 0.3s";
+          setTimeout(() => t.remove(), 300);
+        }, 3000);
+      }
+
+      // ─── WEEKLY CHART ─────────────────────────────────────────────
+      function buildWeekChart() {
+        const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+        const vals = [14200, 18900, 12400, 21000, 16800, 24500, 0];
+        vals[6] = todayRevenue;
+        const max = Math.max(...vals, 1000);
+        document.getElementById("weekChart").innerHTML = days
+          .map(
+            (d, i) => `
+    <div class="bar-col">
+      <div class="bar-fill ${i === 6 ? "today" : ""}" style="height:${Math.max((vals[i] / max) * 100, 3)}%" title="₹${vals[i].toLocaleString("en-IN")}"></div>
+      <div class="bar-label">${d}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      function buildMonthChart() {
+        const months = ["Dec", "Jan", "Feb", "Mar", "Apr", "May"];
+        const vals = [198000, 245000, 287000, 312000, 328000, 342800];
+        const max = Math.max(...vals);
+        document.getElementById("monthChart").innerHTML = months
+          .map(
+            (m, i) => `
+    <div class="bar-col">
+      <div class="bar-fill ${i === 5 ? "today" : ""}" style="height:${(vals[i] / max) * 100}%" title="₹${(vals[i] / 1000).toFixed(0)}K"></div>
+      <div class="bar-label">${m}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ─── TOP SERVICES ─────────────────────────────────────────────
+      function buildTopSvcs() {
+        const svcs = [
+          { name: "Haircut & Style", pct: 85, count: 142 },
+          { name: "Hair Colouring", pct: 70, count: 98 },
+          { name: "Facial Treatment", pct: 60, count: 87 },
+          { name: "Beard Styling", pct: 50, count: 76 },
+          { name: "Manicure / Pedicure", pct: 40, count: 64 },
+        ];
+        document.getElementById("topSvcs").innerHTML = svcs
+          .map(
+            (s, i) => `
+    <div class="top-service-row">
+      <div class="rank-num">${i + 1}</div>
+      <div class="svc-bar-wrap">
+        <div class="svc-bar-name">${s.name}</div>
+        <div class="svc-bar-track"><div class="svc-bar-fill" style="width:${s.pct}%"></div></div>
+      </div>
+      <div class="svc-count">${s.count}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ─── STAFF PERF ───────────────────────────────────────────────
+      function buildStaffPerf() {
+        const staff = [
+          {
+            name: "Neha K.",
+            role: "Hair Stylist",
+            rev: 62000,
+            inv: 88,
+            av: "av-gold",
+          },
+          {
+            name: "Divya M.",
+            role: "Skin Specialist",
+            rev: 48000,
+            inv: 64,
+            av: "av-rose",
+          },
+          {
+            name: "Arjun R.",
+            role: "Receptionist",
+            rev: 44000,
+            inv: 72,
+            av: "av-teal",
+          },
+          {
+            name: "Preethi R.",
+            role: "Nail Artist",
+            rev: 38000,
+            inv: 58,
+            av: "av-blue",
+          },
+          {
+            name: "Sneha D.",
+            role: "Makeup Artist",
+            rev: 32000,
+            inv: 42,
+            av: "av-gold",
+          },
+        ];
+        const maxRev = staff[0].rev;
+        document.getElementById("staffPerf").innerHTML = staff
+          .map(
+            (s, i) => `
+    <div class="staff-perf-card">
+      <div class="staff-rank">${i + 1}</div>
+      <div class="avatar ${s.av}">${s.name
+        .split(" ")
+        .map((x) => x[0])
+        .join("")}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--txt)">${s.name}</div>
+        <div style="font-size:11px;color:var(--txt-4)">${s.role}</div>
+        <div class="prog-track" style="margin-top:5px"><div class="prog-fill" style="width:${(s.rev / maxRev) * 100}%;background:linear-gradient(90deg,var(--gold),var(--rose))"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-family:var(--font-mono);font-size:13px;color:var(--gold)">₹${(s.rev / 1000).toFixed(0)}K</div>
+        <div style="font-size:11px;color:var(--txt-4)">${s.inv} bills</div>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ─── PAYMENT BREAKDOWN ────────────────────────────────────────
+      function buildPayBreakdown() {
+        const pays = [
+          { label: "UPI", pct: 40, val: "₹1,37,120", color: "var(--gold-2)" },
+          { label: "Card", pct: 23, val: "₹78,844", color: "var(--rose)" },
+          { label: "Cash", pct: 37, val: "₹1,26,836", color: "var(--teal)" },
+        ];
+        document.getElementById("payBreakdown").innerHTML = pays
+          .map(
+            (p) => `
+    <div class="pay-row">
+      <div class="pay-row-label" style="font-size:12px;font-weight:600;color:${p.color}">${p.label}</div>
+      <div class="pay-row-track">
+        <div class="prog-track"><div class="prog-fill" style="width:${p.pct}%;background:${p.color}"></div></div>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:12px;color:var(--txt-3);min-width:80px;text-align:right">${p.val}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ─── DASHBOARD TABLE ──────────────────────────────────────────
+      function buildDashAppts() {
+        const stMap = {
+          confirmed: "st-confirmed",
+          inprogress: "st-progress",
+          pending: "st-pending",
+          cancelled: "st-cancelled",
+        };
+        const stLbl = {
+          confirmed: "Confirmed",
+          inprogress: "In Progress",
+          pending: "Pending",
+          cancelled: "Cancelled",
+        };
+        document.getElementById("dash-appts").innerHTML = APPOINTMENTS.slice(
+          0,
+          5,
+        )
+          .map(
+            (a) => `
+    <tr>
+      <td class="td-primary">${a.cust}</td>
+      <td>${a.svc}</td>
+      <td><div style="font-size:12px;color:var(--txt-3)">${a.spec}</div></td>
+      <td class="td-mono">${a.time}</td>
+      <td><span class="status ${stMap[a.status]}">${stLbl[a.status]}</span></td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+
+      // ─── APPOINTMENTS VIEW ────────────────────────────────────────
+      function buildApptTimeline() {
+        const stMap = {
+          confirmed: "st-confirmed",
+          inprogress: "st-progress",
+          pending: "st-pending",
+          cancelled: "st-cancelled",
+        };
+        const stLbl = {
+          confirmed: "Confirmed",
+          inprogress: "In Progress",
+          pending: "Pending",
+          cancelled: "Cancelled",
+        };
+        document.getElementById("apptTimeline").innerHTML = APPOINTMENTS.map(
+          (a, i) => `
+    <div class="appt-card" style="animation-delay:${i * 0.04}s">
+      <div class="appt-time-col">
+        <div class="appt-time">${a.time}</div>
+        <div class="appt-dur">${a.dur}</div>
+      </div>
+      <div class="appt-divider"></div>
+      <div class="appt-info">
+        <div class="appt-customer">${a.cust}</div>
+        <div class="appt-service">${a.svc} · ${a.spec}</div>
+      </div>
+      <div class="appt-meta">
+        <span class="source-tag ${a.source === "WhatsApp" ? "wa" : ""}">${a.source}</span>
+        <span class="status ${stMap[a.status]}">${stLbl[a.status]}</span>
+      </div>
+    </div>
+  `,
+        ).join("");
+      }
+
+      function buildStaffSchedule() {
+        const specials = [
+          { name: "Neha K.", role: "Hair Stylist", booked: 3, av: "av-gold" },
+          {
+            name: "Divya M.",
+            role: "Skin Specialist",
+            booked: 2,
+            av: "av-rose",
+          },
+          { name: "Arjun R.", role: "Receptionist", booked: 4, av: "av-teal" },
+          { name: "Preethi R.", role: "Nail Artist", booked: 2, av: "av-blue" },
+          { name: "Sneha D.", role: "Makeup Artist", booked: 1, av: "av-gold" },
+        ];
+        document.getElementById("staffSchedule").innerHTML = specials
+          .map(
+            (s) => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface);border-radius:10px;border:1px solid var(--border)">
+      <div class="avatar ${s.av}">${s.name
+        .split(" ")
+        .map((x) => x[0])
+        .join("")}</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:600;color:var(--txt)">${s.name}</div>
+        <div style="font-size:11px;color:var(--txt-4)">${s.role}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:13px;font-weight:600;color:var(--gold)">${s.booked}</div>
+        <div style="font-size:10px;color:var(--txt-4)">bookings</div>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      function filterAppts(q) {
+        // Future: filter APPOINTMENTS by q
+      }
+
+      // ─── CALENDAR STRIP ───────────────────────────────────────────
+      function buildCalStrip() {
+        const days = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+        const now = new Date();
+        let html = "";
+        for (let i = -3; i <= 7; i++) {
+          const d = new Date(now);
+          d.setDate(d.getDate() + i);
+          const isT = i === 0;
+          html += `<div style="min-width:50px;text-align:center;padding:8px 10px;border-radius:10px;cursor:pointer;
+      background:${isT ? "var(--gold-dim)" : "transparent"};
+      border:1px solid ${isT ? "var(--border-gold)" : "transparent"};
+      transition:all 0.15s"
+      onmouseover="this.style.background='var(--surface)'" onmouseout="this.style.background='${isT ? "var(--gold-dim)" : "transparent"}'">
+      <div style="font-size:10px;color:${isT ? "var(--gold)" : "var(--txt-4)"};font-weight:600;margin-bottom:4px">${days[d.getDay()]}</div>
+      <div style="font-size:16px;font-weight:${isT ? 700 : 400};color:${isT ? "var(--gold-2)" : "var(--txt-2)"}">${d.getDate()}</div>
+      ${Math.random() > 0.5 ? `<div style="width:5px;height:5px;border-radius:50%;background:${isT ? "var(--gold)" : "var(--txt-4)"};margin:4px auto 0"></div>` : ""}
+    </div>`;
+        }
+        document.getElementById("calStrip").innerHTML = html;
+      }
+
+      // ─── ATTENDANCE ───────────────────────────────────────────────
+      function buildAttTable() {
+        const stMap = {
+          present: "st-present",
+          late: "st-late",
+          absent: "st-absent",
+        };
+        const avMap = [
+          "av-gold",
+          "av-rose",
+          "av-teal",
+          "av-blue",
+          "av-gold",
+          "av-rose",
+          "av-teal",
+          "av-blue",
+        ];
+        const mBadge = {
+          Face: "badge-blue",
+          Fingerprint: "badge-teal",
+          Manual: "badge-warn",
+          "—": "badge-gold",
+        };
+        document.getElementById("attTable").innerHTML = STAFF_ATT.map(
+          (s, i) => `
+    <tr>
+      <td>
+        <div class="td-name">
+          <div class="avatar ${avMap[i % avMap.length]}">${s.name
+            .split(" ")
+            .map((x) => x[0])
+            .join("")}</div>
+          <div class="td-primary">${s.name}</div>
+        </div>
+      </td>
+      <td style="font-size:12px;color:var(--txt-3)">${s.role}</td>
+      <td class="td-mono" style="color:var(--success)">${s.in}</td>
+      <td class="td-mono" style="color:var(--txt-4)">${s.out}</td>
+      <td style="font-size:12px;color:var(--txt-3)">${s.hours}</td>
+      <td><span class="badge ${mBadge[s.method] || "badge-gold"}">${s.method}</span></td>
+      <td><span class="status ${stMap[s.status]}">${s.status.charAt(0).toUpperCase() + s.status.slice(1)}</span></td>
+    </tr>
+  `,
+        ).join("");
+      }
+
+      function switchAttMode(mode, btn) {
+        document
+          .querySelectorAll('[id^="att-"]')
+          .forEach((el) => (el.style.display = "none"));
+        document.getElementById("att-" + mode).style.display = "block";
+        document.querySelectorAll('[id^="btn-"]').forEach((b) => {
+          b.style.background = "var(--surface)";
+          b.style.borderColor = "var(--border)";
+          b.style.color = "var(--txt-2)";
+        });
+        btn.style.background = "var(--gold-dim)";
+        btn.style.borderColor = "var(--border-gold)";
+        btn.style.color = "var(--gold-2)";
+        if (mode === "face") startScan();
+      }
+
+      let scanConf = 0;
+      let scanDir = 1;
+      let cameraStream = null;
+
+      async function startScan() {
+        const video = document.getElementById("faceVideo");
+
+        const status = document.getElementById("camStatus");
+
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false,
+          });
+
+          video.srcObject = cameraStream;
+
+          status.innerText = "CAMERA ACTIVE";
+
+          showToast("Camera connected successfully", "success");
+        } catch (error) {
+          console.error(error);
+
+          status.innerText = "CAMERA BLOCKED";
+
+          showToast("Camera permission denied", "error");
+        }
+      }
+
+      function markManual() {
+        switchAttMode("manual", document.getElementById("btn-manual"));
+      }
+
+      // ─── CUSTOMERS ────────────────────────────────────────────────
+      function buildCustTable(data) {
+        const memColors = {
+          GOLD: "badge-gold",
+          SILVER: "badge-blue",
+          PLATINUM: "badge-teal",
+          NONE: "badge-gold",
+        };
+        const avMap = [
+          "av-gold",
+          "av-rose",
+          "av-teal",
+          "av-blue",
+          "av-gold",
+          "av-rose",
+          "av-teal",
+          "av-blue",
+        ];
+        document.getElementById("custTable").innerHTML = (
+          data || CUSTOMERS_DATA
+        )
+          .map(
+            (c, i) => `
+    <tr>
+      <td>
+        <div class="td-name">
+          <div class="avatar ${avMap[i % avMap.length]}">${c.name
+            .split(" ")
+            .map((x) => x[0])
+            .join("")}</div>
+          <div>
+            <div class="td-primary">${c.name}</div>
+          </div>
+        </div>
+      </td>
+      <td class="td-mono" style="font-size:12px">${c.mobile}</td>
+      <td><span class="badge ${memColors[c.mem] || "badge-gold"}" style="font-size:10px">${c.mem}</span></td>
+      <td style="color:var(--txt-2)">${c.visits}</td>
+      <td class="td-mono" style="color:var(--gold-2)">₹${c.spent.toLocaleString("en-IN")}</td>
+      <td style="color:var(--teal);font-family:var(--font-mono);font-size:12px">${c.pts.toLocaleString("en-IN")}</td>
+      <td style="font-size:12px;color:var(--txt-3)">${c.last}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px">View</button>
+          <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="showToast('Invoice linked to '+${JSON.stringify(c.name)},'info')">Bill</button>
+        </div>
+      </td>
+    </tr>
+  `,
+          )
+          .join("");
+      }
+
+      function filterCustomers(q) {
+        const filtered = CUSTOMERS_DATA.filter(
+          (c) =>
+            c.name.toLowerCase().includes(q.toLowerCase()) ||
+            c.mobile.includes(q),
+        );
+        buildCustTable(filtered);
+      }
+
+      // ─── MEMBERSHIPS ──────────────────────────────────────────────
+      function buildMemTable() {
+        const planBadge = {
+          PLATINUM: "badge-teal",
+          GOLD: "badge-gold",
+          SILVER: "badge-blue",
+        };
+        const avMap = [
+          "av-gold",
+          "av-rose",
+          "av-teal",
+          "av-blue",
+          "av-gold",
+          "av-rose",
+        ];
+        document.getElementById("memTable").innerHTML = MEM_TABLE.map(
+          (m, i) => `
+    <tr>
+      <td>
+        <div class="td-name">
+          <div class="avatar ${avMap[i % 6]}">${m.name
+            .split(" ")
+            .map((x) => x[0])
+            .join("")}</div>
+          <div class="td-primary">${m.name}</div>
+        </div>
+      </td>
+      <td><span class="badge ${planBadge[m.plan]}">${m.plan}</span></td>
+      <td style="font-size:12px;color:var(--txt-3)">${m.enrolled}</td>
+      <td style="font-family:var(--font-mono);font-size:12px;color:${m.plan === "SILVER" && m.expires.includes("May") ? "var(--warn)" : "var(--txt-3)"}">${m.expires} ${m.plan === "SILVER" && m.expires.includes("May") ? "⚠" : ""}
+      </td>
+      <td style="color:var(--teal);font-family:var(--font-mono);font-size:12px">${m.pts.toLocaleString("en-IN")}</td>
+      <td><span class="status st-confirmed">Active</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="showToast('WhatsApp reminder sent','wa')">📱 Remind</button>
+          <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px">Renew</button>
+        </div>
+      </td>
+    </tr>
+  `,
+        ).join("");
+      }
+
+      // ─── INVENTORY ────────────────────────────────────────────────
+      function buildInvTable() {
+        document.getElementById("invTable").innerHTML = INVENTORY_DATA.map(
+          (p) => {
+            const st =
+              p.stock === 0
+                ? "stock-out"
+                : p.stock <= p.reorder
+                  ? "stock-low"
+                  : "stock-ok";
+            const stLbl =
+              p.stock === 0
+                ? "Out of Stock"
+                : p.stock <= p.reorder
+                  ? "Low Stock"
+                  : "In Stock";
+            return `
+    <tr>
+      <td class="td-primary">${p.name}</td>
+      <td><span class="badge badge-blue" style="font-size:10px">${p.cat}</span></td>
+      <td class="td-mono" style="color:${p.stock <= p.reorder ? "var(--warn)" : "var(--txt-2)"}">${p.stock}</td>
+      <td style="font-size:12px;color:var(--txt-3)">${p.reorder}</td>
+      <td class="td-mono" style="color:var(--gold)">₹${p.price}</td>
+      <td style="font-size:12px;color:var(--txt-3)">${p.supplier}</td>
+      <td><span class="stock-badge ${st}">${stLbl}</span></td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="showToast('Restock order placed for '+${JSON.stringify(p.name)},'success')">Restock</button>
+        </div>
+      </td>
+    </tr>`;
+          },
+        ).join("");
+      }
+
+      // ─── POS SYSTEM ───────────────────────────────────────────────
+      function posRender() {
+        const q = document.getElementById("posSearch").value.toLowerCase();
+        const items = SERVICES.filter((s) => {
+          const catMatch = posCat === "all" || s.cat === posCat;
+          const qMatch =
+            !q ||
+            s.name.toLowerCase().includes(q) ||
+            s.cat.toLowerCase().includes(q);
+          return catMatch && qMatch;
+        });
+
+        document.getElementById("posGrid").innerHTML = items
+          .map((s, i) => {
+            const inCart = cart.some((c) => c.id === s.id);
+            const subLabel = s.cat === "Product" ? `Stock: ${s.stock}` : s.dur;
+            const savingBadge = s.saving
+              ? `<div style="position:absolute;top:8px;right:8px;background:var(--success);color:var(--ink);font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;z-index:2">SAVE ₹${s.saving}</div>`
+              : "";
+            return `
+      <div class="svc-card ${inCart ? "in-cart" : ""}" onclick="posAddCart(${JSON.stringify(s.id)})" style="animation-delay:${i * 0.03}s">
+        <div class="svc-img" style="background-image:url('${s.img}')">
+          <div class="svc-cat-tag">${s.cat}</div>
+          ${savingBadge}
+          <div class="svc-check">✓</div>
+        </div>
+        <div class="svc-body">
+          <div class="svc-name">${s.name}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="svc-price">₹${s.price}</div>
+            <div class="svc-dur">${subLabel}</div>
+          </div>
+        </div>
+      </div>`;
+          })
+          .join("");
+      }
+
+      function posSetCat(cat, btn) {
+        posCat = cat;
+        document
+          .querySelectorAll(".cat-tag")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        posRender();
+      }
+
+      function posFilter() {
+        posRender();
+      }
+
+      function posAddCart(id) {
+        const item = SERVICES.find((s) => s.id == id);
+        if (!item) return;
+        if (cart.some((c) => c.id === item.id)) {
+          showToast(`${item.name} already in order`, "info");
+          return;
+        }
+        cart.push({ ...item, qty: 1 });
+        posRender();
+        renderCart();
+        showToast(`✓ ${item.name} added`, "success");
+      }
+
+      function removeCartItem(id) {
+        cart = cart.filter((c) => c.id != id);
+        posRender();
+        renderCart();
+      }
+
+      function renderCart() {
+        const count = cart.length;
+        document.getElementById("cartCount").textContent = count;
+
+        if (!count) {
+          document.getElementById("cartItems").innerHTML =
+            `<div class="cart-empty"><div class="cart-empty-icon">✂️</div><div>Add services, packages or products</div></div>`;
+          updateTotals(0);
+          return;
+        }
+
+        document.getElementById("cartItems").innerHTML = cart
+          .map(
+            (c) => `
+    <div class="cart-item">
+      <div style="flex:1;min-width:0">
+        <div class="cart-item-name">${c.name}</div>
+        <div class="cart-item-type">${c.cat}</div>
+      </div>
+      <div class="cart-item-price">₹${c.price.toLocaleString("en-IN")}</div>
+      <button class="remove-btn" onclick="removeCartItem(${JSON.stringify(c.id)})">✕</button>
+    </div>
+  `,
+          )
+          .join("");
+
+        const sub = cart.reduce((s, c) => s + c.price, 0);
+        updateTotals(sub);
+      }
+
+      let appliedDisc = 0;
+      function updateTotals(sub) {
+        const disc =
+          appliedDisc > 0
+            ? Math.round((sub * appliedDisc) / 100)
+            : sub >= 10000
+              ? Math.round(sub * 0.05)
+              : sub >= 5000
+                ? Math.round(sub * 0.02)
+                : 0;
+        const pct =
+          appliedDisc > 0
+            ? appliedDisc
+            : sub >= 10000
+              ? 5
+              : sub >= 5000
+                ? 2
+                : 0;
+        const taxable = sub - disc;
+        const gst = Math.round(taxable * 0.18);
+        const total = taxable + gst;
+        document.getElementById("subtotalVal").textContent =
+          "₹" + sub.toLocaleString("en-IN");
+        document.getElementById("gstVal").textContent =
+          "₹" + gst.toLocaleString("en-IN");
+        document.getElementById("totalVal").textContent =
+          "₹" + total.toLocaleString("en-IN");
+        const dr = document.getElementById("discRow");
+        if (pct > 0) {
+          dr.style.display = "flex";
+          document.getElementById("discLabel").textContent =
+            `Discount (${pct}%)`;
+          document.getElementById("discVal").textContent =
+            "-₹" + disc.toLocaleString("en-IN");
+        } else {
+          dr.style.display = "none";
+        }
+      }
+
+      function applyCoupon() {
+        const code = document
+          .getElementById("couponInput")
+          .value.trim()
+          .toUpperCase();
+        if (code === "WELCOME10") {
+          appliedDisc = 10;
+          updateTotals(cart.reduce((s, c) => s + c.price, 0));
+          showToast("Coupon WELCOME10 applied — 10% off", "success");
+        } else if (code === "LUXE20") {
+          appliedDisc = 20;
+          updateTotals(cart.reduce((s, c) => s + c.price, 0));
+          showToast("Coupon LUXE20 applied — 20% off", "success");
+        } else showToast("Invalid coupon code", "error");
+      }
+
+      function setPay(btn, method) {
+        selectedPay = method;
+        document
+          .querySelectorAll(".pay-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+
+      function lookupCustomer() {
+        const phone = document.getElementById("custPhone").value.trim();
+        if (!phone) return;
+        const found = CUSTOMERS_DATA.find((c) => c.mobile.includes(phone));
+        const el = document.getElementById("custInfo");
+        if (found) {
+          el.innerHTML = `<span style="color:var(--success)">✓ ${found.name}</span> · <span class="badge badge-${found.mem === "GOLD" ? "gold" : found.mem === "PLATINUM" ? "teal" : "blue"}" style="font-size:10px">${found.mem}</span> · ${found.pts.toLocaleString("en-IN")} pts`;
+          showToast(`Customer found: ${found.name}`, "success");
+        } else {
+          el.innerHTML =
+            '<span style="color:var(--warn)">⚠ Customer not found — will create new</span>';
+        }
+      }
+
+      function checkout() {
+        if (!cart.length) {
+          showToast("Add items to order first", "error");
+          return;
+        }
+
+        const sub = cart.reduce((s, c) => s + c.price, 0);
+        const disc =
+          appliedDisc > 0
+            ? Math.round((sub * appliedDisc) / 100)
+            : sub >= 10000
+              ? Math.round(sub * 0.05)
+              : sub >= 5000
+                ? Math.round(sub * 0.02)
+                : 0;
+        const gst = Math.round((sub - disc) * 0.18);
+        const total = sub - disc + gst;
+
+        const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+        const invNum = `INV-${dateStr}-${String(invoiceSeq++).padStart(4, "0")}`;
+
+        // Update revenue
+        todayRevenue += total;
+        document.getElementById("m-revenue").textContent =
+          "₹" + todayRevenue.toLocaleString("en-IN");
+        buildWeekChart();
+
+        // Show success modal
+        document.getElementById("invNumber").textContent = invNum;
+        document.getElementById("invDetails").innerHTML = `
+    ${cart.map((c) => `${c.name}`).join(", ")}<br><br>
+    Total: ₹${total.toLocaleString("en-IN")} · ${selectedPay}
+  `;
+        document.getElementById("invoiceModal").classList.add("open");
+
+        // Add to live feed
+        addFeedItem(
+          `New invoice ${invNum} — ₹${total.toLocaleString("en-IN")} (${selectedPay})`,
+          "var(--gold)",
+        );
+
+        // WhatsApp simulation
+        setTimeout(() => {
+          showToast("📱 Invoice sent via WhatsApp", "wa");
+          addFeedItem("WhatsApp invoice sent to customer", "#25D366");
+        }, 1200);
+
+        // Clear cart
+        cart = [];
+        appliedDisc = 0;
+        document.getElementById("couponInput").value = "";
+        document.getElementById("custPhone").value = "";
+        document.getElementById("custInfo").textContent = "";
+        posRender();
+        renderCart();
+      }
+
+      // ─── LIVE FEED ────────────────────────────────────────────────
+      function addFeedItem(msg, color = "var(--gold)") {
+        const feed = document.getElementById("liveFeed");
+        const now = new Date().toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const item = document.createElement("div");
+        item.className = "feed-item";
+        item.innerHTML = `<div class="feed-dot" style="background:${color}"></div><div><div class="feed-msg">${msg}</div><div class="feed-time">${now}</div></div>`;
+        feed.prepend(item);
+        if (feed.children.length > 8) feed.lastChild.remove();
+      }
+
+      // ─── MODALS ───────────────────────────────────────────────────
+      function openApptModal() {
+        document.getElementById("apptModal").classList.add("open");
+      }
+      function openCustModal() {
+        document.getElementById("custModal").classList.add("open");
+      }
+
+      function closeModal(id, e) {
+        if (e && e.target.id !== id) return;
+        document.getElementById(id).classList.remove("open");
+      }
+
+      function saveAppt() {
+        document.getElementById("apptModal").classList.remove("open");
+        showToast("Appointment booked — WhatsApp confirmation sent", "success");
+        addFeedItem("New appointment booked via manual entry", "var(--rose)");
+      }
+
+      function saveCust() {
+        document.getElementById("custModal").classList.remove("open");
+        showToast("Customer profile created successfully", "success");
+        addFeedItem("New customer profile created", "var(--teal)");
+      }
+
+      // ─── SOCKET.IO SIMULATION ─────────────────────────────────────
+      // In production: const socket = io('http://localhost:4000');
+      // Simulate real-time events
+      function simulateRealtime() {
+        const events = [
+          {
+            msg: "New WhatsApp booking — Priya Sharma",
+            color: "#25D366",
+            delay: 8000,
+          },
+          {
+            msg: "Revenue updated — ₹2,400 (UPI)",
+            color: "var(--gold)",
+            delay: 18000,
+          },
+          {
+            msg: "Anjali Mehta — Platinum membership renewed",
+            color: "var(--teal)",
+            delay: 30000,
+          },
+          {
+            msg: "Low stock alert — Vitamin C Serum (3 left)",
+            color: "var(--warn)",
+            delay: 45000,
+          },
+          {
+            msg: "Staff check-in — Kiran B. (Fingerprint)",
+            color: "var(--blue)",
+            delay: 60000,
+          },
+          {
+            msg: "Appointment confirmed — Vijay Kumar, Hair Colouring",
+            color: "var(--rose)",
+            delay: 75000,
+          },
+        ];
+        events.forEach((ev) =>
+          setTimeout(() => addFeedItem(ev.msg, ev.color), ev.delay),
+        );
+      }
+
+      // ─── INIT ─────────────────────────────────────────────────────
+      function init() {
+        buildWeekChart();
+        buildMonthChart();
+        buildTopSvcs();
+        buildStaffPerf();
+        buildPayBreakdown();
+        buildDashAppts();
+        buildApptTimeline();
+        buildStaffSchedule();
+        buildCalStrip();
+        buildAttTable();
+        buildCustTable();
+        buildMemTable();
+        buildInvTable();
+        posRender();
+        renderCart();
+        // Seed feed
+        addFeedItem("System online — AURA Salon OS v2.0", "var(--success)");
+        addFeedItem("Socket.IO connected — real-time active", "var(--teal)");
+        addFeedItem("Today revenue sync complete", "var(--gold)");
+        simulateRealtime();
+      }
+
+      init();
+    </script>
+  </body>
+</html>

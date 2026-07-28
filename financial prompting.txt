@@ -1,0 +1,4 @@
+financial prompting
+
+I am the finance manager of a SaaS company. I need to build a scenario planning for our sales for our products. We have the personal plan at $49 per month with currently 1,500 subscribers and with a growth of 8% per month and a churn at 3%. And enterprise: $99 per month with 400 subscribers and 5% growth with 2% churn. Build this model for the next two years with formulas and dynamic assumptions and a graph.
+Build this in an Excel with formulas
